@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- astraGram base icon: white cat on a configurable light background. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- tail -->
+    <path
+        android:pathData="M70,80 C80,80 85,74 84,66 C83.4,61.5 79.5,60 77.5,63"
+        android:strokeColor="#C7D2E0"
+        android:strokeWidth="8.5"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent" />
+    <path
+        android:pathData="M70,80 C80,80 85,74 84,66 C83.4,61.5 79.5,60 77.5,63"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent" />
+
+    <!-- body -->
+    <path
+        android:pathData="M35,73 C34,61 41,55 54,55 C67,55 74,61 73,73 C72.4,81 64,84 54,84 C44,84 35.6,81 35,73 Z"
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#C7D2E0"
+        android:strokeWidth="1.6" />
+
+    <!-- ears -->
+    <path
+        android:pathData="M32,40 L31,25 L46,33 Z"
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#C7D2E0"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M76,40 L77,25 L62,33 Z"
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#C7D2E0"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M35.5,36.5 L35,29 L42,33.5 Z"
+        android:fillColor="#F3C6D3" />
+    <path
+        android:pathData="M72.5,36.5 L73,29 L66,33.5 Z"
+        android:fillColor="#F3C6D3" />
+
+    <!-- head -->
+    <path
+        android:pathData="M54,27 C66.7,27 76,36 76,47.5 C76,59 66.7,67 54,67 C41.3,67 32,59 32,47.5 C32,36 41.3,27 54,27 Z"
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#C7D2E0"
+        android:strokeWidth="1.6" />
+
+    <!-- wink: left eye closed, right eye open -->
+    <path
+        android:pathData="M41.8,48.2 Q45,52.2 48.2,48.2"
+        android:strokeColor="#26313D" android:strokeWidth="2" android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent" />
+    <path
+        android:pathData="M63,44 C65.2,44 66.5,45.8 66.5,48.2 C66.5,50.6 65.2,52.4 63,52.4 C60.8,52.4 59.5,50.6 59.5,48.2 C59.5,45.8 60.8,44 63,44 Z"
+        android:fillColor="#26313D" />
+    <path
+        android:pathData="M62.2,46.2 C63,45.7 63.9,45.9 64.2,46.7 C63.5,47.2 62.6,47 62.2,46.2 Z"
+        android:fillColor="#FFFFFF" />
+
+    <!-- nose and mouth -->
+    <path
+        android:pathData="M51.5,55 L56.5,55 L54,58.2 Z"
+        android:fillColor="#F09AAE" />
+    <path
+        android:pathData="M54,58.2 L54,60.7 M54,60.7 C52.2,63 49.8,63 48.6,61.4 M54,60.7 C55.8,63 58.2,63 59.4,61.4"
+        android:strokeColor="#8A97A8"
+        android:strokeWidth="1.3"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent" />
+
+    <!-- whiskers -->
+    <path
+        android:pathData="M39,54 L28,51 M39,58 L28.5,58.5 M69,54 L80,51 M69,58 L79.5,58.5"
+        android:strokeColor="#C7D2E0"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round" />
+
+    <!-- paws -->
+    <path
+        android:pathData="M43,79 C46,79 48,80.5 48,82.5 C48,84.5 46,85.5 43,85.5 C40,85.5 38,84.5 38,82.5 C38,80.5 40,79 43,79 Z"
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#C7D2E0"
+        android:strokeWidth="1.2" />
+    <path
+        android:pathData="M65,79 C68,79 70,80.5 70,82.5 C70,84.5 68,85.5 65,85.5 C62,85.5 60,84.5 60,82.5 C60,80.5 62,79 65,79 Z"
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#C7D2E0"
+        android:strokeWidth="1.2" />
+</vector>

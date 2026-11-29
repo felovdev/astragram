@@ -1,0 +1,191 @@
+package com.astragram.ui;
+
+import android.content.Context;
+import android.graphics.Typeface;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import com.astragram.android.AstraPreferences;
+import com.astragram.core.AstraBuild;
+import com.astragram.core.config.AstraSettings;
+import com.astragram.core.feature.AstraFeature;
+import com.exteragram.messenger.appicons.AppIconController;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.browser.Browser;
+
+/** astraGram settings home: status hero, quick actions and all feature categories. */
+public class AstraSettingsActivity extends AstraBaseActivity {
+
+    @Override
+    protected String getTitle() {
+        return "astraGram";
+    }
+
+    @Override
+    protected void buildContent(LinearLayout content) {
+        final Context context = getParentActivity();
+        final AstraSettings settings = AstraPreferences.settings();
+
+        AstraGlassCard hero = new AstraGlassCard(context);
+        LinearLayout heroRow = new LinearLayout(context);
+        heroRow.setOrientation(LinearLayout.HORIZONTAL);
+        heroRow.setGravity(Gravity.CENTER_VERTICAL);
+        heroRow.setPadding(AndroidUtilities.dp(16), AndroidUtilities.dp(18),
+                AndroidUtilities.dp(16), AndroidUtilities.dp(18));
+
+        ImageView logo = new ImageView(context);
+        logo.setImageResource(org.telegram.messenger.R.drawable.astra_settings_icon);
+        logo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        logo.setPadding(AndroidUtilities.dp(10), AndroidUtilities.dp(10),
+                AndroidUtilities.dp(10), AndroidUtilities.dp(10));
+        logo.setBackground(AstraTheme.rounded(AstraTheme.accent(), AndroidUtilities.dp(18)));
+        heroRow.addView(logo, new LinearLayout.LayoutParams(AndroidUtilities.dp(64), AndroidUtilities.dp(64)));
+
+        LinearLayout heroTexts = new LinearLayout(context);
+        heroTexts.setOrientation(LinearLayout.VERTICAL);
+        heroTexts.setPadding(AndroidUtilities.dp(14), 0, 0, 0);
+
+        TextView name = AstraUi.text(context, "astraGram", 24f, AstraTheme.textPrimary(), true);
+        name.setTypeface(Typeface.DEFAULT_BOLD);
+        heroTexts.addView(name);
+
+        TextView version = AstraUi.text(context,
+                "v" + AstraBuild.CLIENT_VERSION_NAME + " · " + AstraBuild.BASE_CLIENT,
+                12f, AstraTheme.textSecondary(), false);
+        version.setPadding(0, AndroidUtilities.dp(2), 0, AndroidUtilities.dp(6));
+        heroTexts.addView(version);
+
+        LinearLayout badges = new LinearLayout(context);
+        badges.setOrientation(LinearLayout.HORIZONTAL);
+        if (settings.isPremium()) {
+            TextView premium = AstraUi.badge(context, "PREMIUM", AstraTheme.accent());
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.rightMargin = AndroidUtilities.dp(6);
+            badges.addView(premium, lp);
+        }
+        TextView glassBadge = AstraUi.badge(context,
+                settings.getUiMode().name().replace('_', ' '),
+                AstraTheme.alpha(AstraTheme.accent(), 0.65f));
+        badges.addView(glassBadge);
+        heroTexts.addView(badges);
+
+        heroRow.addView(heroTexts, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        hero.addView(heroRow, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout.LayoutParams heroParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        heroParams.bottomMargin = AndroidUtilities.dp(14);
+        content.addView(hero, heroParams);
+
+        LinearLayout stats = AstraUi.card(context);
+        stats.setOrientation(LinearLayout.HORIZONTAL);
+        stats.addView(stat(context, String.valueOf(AstraFeature.values().length), "функций"), weight());
+        stats.addView(stat(context, String.valueOf(AstraFeature.Category.values().length), "разделов"), weight());
+        stats.addView(stat(context, AstraBuild.BASE_CLIENT.replace("exteraGram ", ""), "база"), weight());
+        content.addView(stats);
+
+        AstraUi.sectionHeader(context, content, "Быстрые действия");
+        LinearLayout quick = AstraUi.card(context);
+        AstraUi.row(context, quick, "Режим интерфейса",
+                "Classic, Liquid Glass или Material You", modeName(settings.getUiMode()),
+                () -> open(new AstraAppearanceActivity()));
+        AstraUi.divider(context, quick);
+        String iconTitle = "Кот · Светлый";
+        try {
+            CharSequence selected = AppIconController.getSelectedIcon().getTitle();
+            if (selected != null) {
+                iconTitle = selected.toString();
+            }
+        } catch (Throwable ignored) {
+        }
+        AstraUi.row(context, quick, "Иконка приложения",
+                "Белый кот, варианты и цвет фона", iconTitle,
+                () -> open(new AstraIconsActivity()));
+        AstraUi.divider(context, quick);
+        AstraUi.row(context, quick, "astraGram Premium",
+                "Локальный премиум и бейдж", settings.isPremium() ? "Активен" : "Выключен",
+                () -> open(new AstraAccountsActivity()));
+        AstraUi.divider(context, quick);
+        AstraUi.row(context, quick, "Локальные модели",
+                "Перевод, речь, эмбеддинги, OCR", "",
+                () -> open(new AstraModelsActivity()));
+        AstraUi.divider(context, quick);
+        AstraUi.row(context, quick, "Инструменты",
+                "Переводчик, сейф, задачи, сеть и другое", "",
+                () -> open(new AstraToolsActivity()));
+        content.addView(quick);
+
+        AstraUi.sectionHeader(context, content, "Разделы");
+        LinearLayout categories = AstraUi.card(context);
+        AstraFeature.Category[] values = AstraFeature.Category.values();
+        for (int i = 0; i < values.length; i++) {
+            AstraFeature.Category category = values[i];
+            if (i > 0) {
+                AstraUi.divider(context, categories);
+            }
+            AstraUi.row(context, categories, category.title(true),
+                    AstraFeature.countByCategory(category) + " функций", "",
+                    () -> open(new AstraCategoryActivity(category)));
+        }
+        content.addView(categories);
+
+        AstraUi.sectionHeader(context, content, "Сообщество");
+        LinearLayout community = AstraUi.card(context);
+        AstraUi.row(context, community, "Официальный канал",
+                "https://t.me/astra_gram — обновления и поддержка", "",
+                () -> Browser.openUrl(getParentActivity(), AstraBuild.CHANNEL_URL));
+        AstraUi.divider(context, community);
+        AstraUi.row(context, community, "О клиенте",
+                "Счётчик пользователей, источник данных, офлайн-режим", "",
+                () -> open(new AstraAboutActivity()));
+        content.addView(community);
+
+        TextView footer = AstraUi.text(context,
+                "astraGram — независимый клиент. Не отправляет ваши сообщения третьим сторонам. "
+                        + "Локальные функции работают без сети.",
+                12f, AstraTheme.textSecondary(), false);
+        footer.setGravity(Gravity.CENTER);
+        footer.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(18),
+                AndroidUtilities.dp(12), AndroidUtilities.dp(24));
+        content.addView(footer);
+    }
+
+    private LinearLayout.LayoutParams weight() {
+        return new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+    }
+
+    private android.view.View stat(Context context, String value, String label) {
+        LinearLayout layout = new LinearLayout(context);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setGravity(Gravity.CENTER);
+        layout.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(12),
+                AndroidUtilities.dp(8), AndroidUtilities.dp(12));
+        TextView valueView = AstraUi.text(context, value, 18f, AstraTheme.accent(), true);
+        valueView.setGravity(Gravity.CENTER);
+        TextView labelView = AstraUi.text(context, label, 12f, AstraTheme.textSecondary(), false);
+        labelView.setGravity(Gravity.CENTER);
+        layout.addView(valueView);
+        layout.addView(labelView);
+        return layout;
+    }
+
+    private static String modeName(com.astragram.core.ui.UiMode mode) {
+        switch (mode) {
+            case LIQUID_GLASS:
+                return "Liquid Glass";
+            case MATERIAL_YOU:
+                return "Material You";
+            case CLASSIC:
+            default:
+                return "Classic";
+        }
+    }
+}

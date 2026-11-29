@@ -1,0 +1,32 @@
+{
+  "default": "astra_cat_light",
+  "ids": [
+    "astra_cat_light",
+    "astra_cat_graphite",
+    "astra_cat_mint",
+    "astra_cat_sky",
+    "astra_cat_lavender",
+    "astra_cat_peach",
+    "astra_cat_rose",
+    "astra_cat_sand",
+    "astra_cat_neon",
+    "astra_sleep_light",
+    "astra_sleep_graphite",
+    "astra_sleep_mint",
+    "astra_sleep_sky",
+    "astra_sleep_lavender",
+    "astra_sleep_peach",
+    "astra_sleep_rose",
+    "astra_sleep_sand",
+    "astra_sleep_neon",
+    "astra_wink_light",
+    "astra_wink_graphite",
+    "astra_wink_mint",
+    "astra_wink_sky",
+    "astra_wink_lavender",
+    "astra_wink_peach",
+    "astra_wink_rose",
+    "astra_wink_sand",
+    "astra_wink_neon"
+  ]
+}
