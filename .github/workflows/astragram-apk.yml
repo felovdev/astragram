@@ -6,7 +6,6 @@ on:
       variant:
         description: "Build variant"
         required: true
-        default: "lite"
         type: choice
         options:
           - afat
@@ -23,7 +22,7 @@ permissions:
 
 jobs:
   lite-arm64:
-    name: Lite arm64 (debug-signed)
+    name: Lite (debug-signed)
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
