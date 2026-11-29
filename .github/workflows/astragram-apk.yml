@@ -9,7 +9,9 @@ on:
         default: "lite"
         type: choice
         options:
-          - lite
+          - afat
+          - arm64
+        default: "afat"
       publish_release:
         description: "Publish GitHub Release"
         required: true
@@ -102,16 +104,24 @@ jobs:
             echo "::warning::TELEGRAM_APP_ID secret is not set; the APK will build but cannot log in to Telegram."
           fi
 
-      - name: Build lite arm64 APK
+      - name: Build lite APK
         env:
           CMAKE_BUILD_PARALLEL_LEVEL: "2"
+          VARIANT: ${{ inputs.variant }}
         run: |
           chmod +x gradlew
+          if [ "$VARIANT" = "afat" ]; then
+            TASK=:TMessagesProj:assembleLiteAfatDebug
+          else
+            TASK=:TMessagesProj:assembleLiteArm64Debug
+          fi
+          echo "Building $TASK"
           nice -n 10 ./gradlew --no-daemon --no-parallel --max-workers=2 \
-            -Pandroid.native.buildParallelism=2 \
-            :TMessagesProj:assembleLiteArm64Debug
+            -Pandroid.native.buildParallelism=2 "$TASK"
 
       - name: Collect APK
+        env:
+          VARIANT: ${{ inputs.variant }}
         run: |
           mkdir -p out
           find TMessagesProj/build/outputs/apk -name "*.apk" -print
@@ -120,14 +130,14 @@ jobs:
             echo "APK not found" >&2
             exit 1
           fi
-          cp "$APK" out/astraGram-lite-arm64.apk
+          cp "$APK" "out/astraGram-lite-${VARIANT}.apk"
           ls -lh out
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: astraGram-lite-arm64
-          path: out/astraGram-lite-arm64.apk
+          name: astraGram-lite-${{ inputs.variant }}
+          path: out/astraGram-lite-${{ inputs.variant }}.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -135,6 +145,7 @@ jobs:
         if: success() && inputs.publish_release
         env:
           GH_TOKEN: ${{ github.token }}
+          VARIANT: ${{ inputs.variant }}
         run: |
           TAG="v1.0.0"
           TITLE="astraGram 1.0.0 — Lite arm64"
@@ -151,5 +162,5 @@ jobs:
           else
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
           fi
-          gh release upload "$TAG" out/astraGram-lite-arm64.apk -R "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" "out/astraGram-lite-${VARIANT}.apk" -R "$GITHUB_REPOSITORY" --clobber
 

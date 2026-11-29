@@ -45,6 +45,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -81,6 +82,7 @@ import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Components.BottomPagesView;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RLottieDrawable;
+import com.astragram.ui.AstraBotLoginActivity;
 import org.telegram.ui.Components.RLottieImageView;
 import org.telegram.ui.Components.ScaleStateListAnimator;
 import org.telegram.ui.Components.SimpleThemeDescription;
@@ -112,6 +114,8 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
     private FrameLayout frameContainerView;
 
     private RLottieDrawable darkThemeDrawable;
+    private TextureView introTextureView;
+    private ImageView introLogoView;
 
     private int lastPage = 0;
     private boolean justCreated = false;
@@ -243,8 +247,16 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         frameLayout2 = new FrameLayout(context);
         frameContainerView.addView(frameLayout2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 0, 78, 0, 0));
 
-        TextureView textureView = new TextureView(context);
+        final TextureView textureView = new TextureView(context);
+        introTextureView = textureView;
+        textureView.setVisibility(View.GONE);
         frameLayout2.addView(textureView, LayoutHelper.createFrame(ICON_WIDTH_DP, ICON_HEIGHT_DP, Gravity.CENTER));
+
+        introLogoView = new ImageView(context);
+        introLogoView.setImageResource(R.drawable.astragram_icon);
+        introLogoView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        introLogoView.setVisibility(View.VISIBLE);
+        frameLayout2.addView(introLogoView, LayoutHelper.createFrame(ICON_HEIGHT_DP, ICON_HEIGHT_DP, Gravity.CENTER));
         textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             @Override
             public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
@@ -309,6 +321,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             @Override
             public void onPageSelected(int i) {
                 currentViewPagerPage = i;
+                updateIntroLogoVisibility(i);
             }
 
             @Override
@@ -327,6 +340,25 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                 }
             }
         });
+
+        TextView botLoginButton = new TextView(context);
+        botLoginButton.setText("Войти по токену бота");
+        botLoginButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+        botLoginButton.setTypeface(AndroidUtilities.bold());
+        botLoginButton.setGravity(Gravity.CENTER);
+        botLoginButton.setPadding(dp(16), dp(9), dp(16), dp(9));
+        GradientDrawable botLoginBackground = new GradientDrawable();
+        botLoginBackground.setColor(0);
+        botLoginBackground.setCornerRadius(dp(18));
+        botLoginBackground.setStroke(dp(1), Theme.getColor(Theme.key_windowBackgroundWhiteBlueText));
+        botLoginButton.setBackground(botLoginBackground);
+        botLoginButton.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText));
+        botLoginButton.setOnClickListener(v -> {
+            if (!startPressed) {
+                presentFragment(new AstraBotLoginActivity());
+            }
+        });
+        frameContainerView.addView(botLoginButton, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.RIGHT, 0, 74, 16, 0));
 
         startMessagingButtonBackground = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, null);
         startMessagingButton = new TextView(context) {
@@ -554,6 +586,15 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             return set;
         }
         return null;
+    }
+
+    private void updateIntroLogoVisibility(int page) {
+        if (introTextureView != null) {
+            introTextureView.setVisibility(page == 0 ? View.GONE : View.VISIBLE);
+        }
+        if (introLogoView != null) {
+            introLogoView.setVisibility(page == 0 ? View.VISIBLE : View.GONE);
+        }
     }
 
     private class IntroAdapter extends PagerAdapter {
