@@ -26,7 +26,7 @@ public final class AstraCrashLogger {
 
     public static void install() {
         final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
-        Thread.setUncaughtExceptionHandler((thread, throwable) -> {
+        Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
             try {
                 write(ApplicationLoader.applicationContext, thread, throwable);
             } catch (Throwable ignored) {
