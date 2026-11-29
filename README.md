@@ -28,7 +28,7 @@
 - Material You themes, icon packs and alternative app icons.
 - A long list of interface and chat options that the official client does not have.
 
-Releases are published in [@exteraReleases](https://t.me/exteraReleases).
+Releases are published in [@astra_gram](https://t.me/astra_gram).
 
 ## Editions
 
