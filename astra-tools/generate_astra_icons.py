@@ -17,6 +17,9 @@ JAVA = os.path.join(PROJ, "src/main/java/com/astragram/appicons")
 MANIFEST = os.path.join(PROJ, "src/main/AndroidManifest-astra.xml")
 
 ARTS = [
+    ("user_black", "Моя иконка · чёрная", "Авторская иконка 123456123126.svg на светлом фоне", "astra_user_black_foreground"),
+    ("user_white", "Моя иконка · белая", "Авторская иконка 123456123126.svg на цветном фоне", "astra_user_white_foreground"),
+    ("user_accent", "Моя иконка · акцент", "Авторская иконка 123456123126.svg в акцентном цвете", "astra_user_accent_foreground"),
     ("cat", "Кот", "Белый кот", "astra_cat_foreground"),
     ("sleep", "Спящий кот", "Белый кот спит", "astra_cat_sleep_foreground"),
     ("wink", "Кот-подмигиватель", "Белый кот подмигивает", "astra_cat_wink_foreground"),
@@ -34,7 +37,7 @@ BACKGROUNDS = [
     ("neon", "#C8FF6A", "Неон"),
 ]
 
-DEFAULT_ID = "astra_cat_light"
+DEFAULT_ID = "astra_user_black_light"
 
 
 def pascal(value):

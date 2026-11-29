@@ -98,7 +98,7 @@ public class AstraSettingsActivity extends AstraBaseActivity {
                 "Classic, Liquid Glass или Material You", modeName(settings.getUiMode()),
                 () -> open(new AstraAppearanceActivity()));
         AstraUi.divider(context, quick);
-        String iconTitle = "Кот · Светлый";
+        String iconTitle = "Моя иконка · Светлый";
         try {
             CharSequence selected = AppIconController.getSelectedIcon().getTitle();
             if (selected != null) {

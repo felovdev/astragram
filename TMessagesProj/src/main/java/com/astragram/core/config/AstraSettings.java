@@ -290,7 +290,7 @@ public final class AstraSettings {
     }
 
     public String getIconId() {
-        return store.getString(KEY_ICON_ID, "astra_cat_light");
+        return store.getString(KEY_ICON_ID, "astra_user_black_light");
     }
 
     public String getIconBackground() {

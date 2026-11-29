@@ -166,6 +166,12 @@ public class AstraIconsActivity extends AstraBaseActivity {
 
     private static String artTitle(String art) {
         switch (art) {
+            case "user_black":
+                return "Моя иконка · чёрная";
+            case "user_white":
+                return "Моя иконка · белая";
+            case "user_accent":
+                return "Моя иконка · акцент";
             case "cat":
                 return "Кот";
             case "sleep":
