@@ -1,4 +1,4 @@
-> **astraGram** — форк этого клиента [exteraGram](https://github.com/exteraSquad/exteraGram) с собственным разделом настроек, режимами
+> **astraGram** — форк клиента [exteraGram](https://github.com/exteraSquad/exteraGram) с собственным разделом настроек, режимами
 > Liquid Glass / Material You, локальным ИИ и функциями приватности.
 > См. [ASTRA.md](ASTRA.md), [docs/FEATURES.md](docs/FEATURES.md) и
 > [docs/BUILD.md](docs/BUILD.md).
