@@ -63,6 +63,12 @@ jobs:
           fi
           ls -la
 
+      - name: Raise Gradle memory for CI
+        run: |
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8/' gradle.properties
+          sed -i 's/^kotlin.daemon.jvmargs=.*/kotlin.daemon.jvmargs=-Xmx2048m/' gradle.properties
+          grep -E 'org.gradle.jvmargs|kotlin.daemon.jvmargs' gradle.properties
+
       - name: Prepare API keys and signing
         env:
           TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
