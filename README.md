@@ -4,10 +4,10 @@
 > [docs/BUILD.md](docs/BUILD.md).
 
 <p align="center">
-  <img src="TMessagesProj/src/main/res-appicons/mipmap-xxxhdpi/ic_launcher.webp" width="96" alt="exteraGram">
+  <img src="astragram_icon.png" width="96" alt="exteraGram">
 </p>
 
-<h1 align="center">exteraGram</h1>
+<h1 align="center">astraGram</h1>
 
 <p align="center">
   A third-party Telegram client for Android, built on the
