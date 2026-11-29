@@ -11,6 +11,14 @@ on:
           - afat
           - arm64
         default: "afat"
+      build_type:
+        description: "Build type"
+        required: true
+        default: "release"
+        type: choice
+        options:
+          - release
+          - debug
       publish_release:
         description: "Publish GitHub Release"
         required: true
@@ -107,13 +115,18 @@ jobs:
         env:
           CMAKE_BUILD_PARALLEL_LEVEL: "2"
           VARIANT: ${{ inputs.variant }}
+          BUILD_TYPE: ${{ inputs.build_type }}
         run: |
           chmod +x gradlew
           if [ "$VARIANT" = "afat" ]; then
-            TASK=:TMessagesProj:assembleLiteAfatDebug
+            TASK=:TMessagesProj:assembleLiteAfat
           else
-            TASK=:TMessagesProj:assembleLiteArm64Debug
+            TASK=:TMessagesProj:assembleLiteArm64
           fi
+          case "$BUILD_TYPE" in
+            release) TASK="${TASK}Release" ;;
+            *) TASK="${TASK}Debug"; BUILD_TYPE=debug ;;
+          esac
           echo "Building $TASK"
           nice -n 10 ./gradlew --no-daemon --no-parallel --max-workers=2 \
             -Pandroid.native.buildParallelism=2 "$TASK"
@@ -121,6 +134,7 @@ jobs:
       - name: Collect APK
         env:
           VARIANT: ${{ inputs.variant }}
+          BUILD_TYPE: ${{ inputs.build_type }}
         run: |
           mkdir -p out
           find TMessagesProj/build/outputs/apk -name "*.apk" -print
@@ -129,14 +143,14 @@ jobs:
             echo "APK not found" >&2
             exit 1
           fi
-          cp "$APK" "out/astraGram-lite-${VARIANT}.apk"
+          cp "$APK" "out/astraGram-${BUILD_TYPE}-${VARIANT}.apk"
           ls -lh out
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: astraGram-lite-${{ inputs.variant }}
-          path: out/astraGram-lite-${{ inputs.variant }}.apk
+          name: astraGram-${{ inputs.build_type }}-${{ inputs.variant }}
+          path: out/astraGram-${{ inputs.build_type }}-${{ inputs.variant }}.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -145,6 +159,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VARIANT: ${{ inputs.variant }}
+          BUILD_TYPE: ${{ inputs.build_type }}
         run: |
           TAG="v1.0.0"
           TITLE="astraGram 1.0.0 — Lite arm64"
@@ -161,5 +176,5 @@ jobs:
           else
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
           fi
-          gh release upload "$TAG" "out/astraGram-lite-${VARIANT}.apk" -R "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" "out/astraGram-${BUILD_TYPE}-${VARIANT}.apk" -R "$GITHUB_REPOSITORY" --clobber
 

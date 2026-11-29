@@ -256,15 +256,22 @@ public class ApplicationLoader extends Application implements Provider {
 
         SharedConfig.loadConfig();
         SharedPrefsHelper.init(applicationContext);
-        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) { //TODO improve account
-            UserConfig.getInstance(a).loadConfig();
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            final UserConfig userConfig = UserConfig.getInstance(a);
+            userConfig.loadConfig();
+            final TLRPC.User user = userConfig.getCurrentUser();
+            // astraGram: with a 100-slot limit, eagerly creating a controller, SQLite and
+            // ConnectionsManager for every empty slot used gigabytes of RAM and froze startup.
+            // Slot 0 is always initialised; other slots only when they are actually activated.
+            if (a != 0 && user == null) {
+                continue;
+            }
             MessagesController.getInstance(a);
             if (a == 0) {
                 SharedConfig.pushStringStatus = "__FIREBASE_GENERATING_SINCE_" + ConnectionsManager.getInstance(a).getCurrentTime() + "__";
             } else {
                 ConnectionsManager.getInstance(a);
             }
-            TLRPC.User user = UserConfig.getInstance(a).getCurrentUser();
             if (user != null) {
                 MessagesController.getInstance(a).putUser(user, true);
                 SendMessagesHelper.getInstance(a).checkUnsentMessages();
@@ -279,9 +286,11 @@ public class ApplicationLoader extends Application implements Provider {
         }
 
         MediaController.getInstance();
-        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) { //TODO improve account
-            ContactsController.getInstance(a).checkAppAccount();
-            DownloadController.getInstance(a);
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (a == 0 || UserConfig.getInstance(a).isClientActivated()) {
+                ContactsController.getInstance(a).checkAppAccount();
+                DownloadController.getInstance(a);
+            }
         }
         BillingController.getInstance().startConnection();
         // HTML widgets: the isolated engine's process up front, after the app's own start, so that a widget's first
@@ -307,6 +316,11 @@ public class ApplicationLoader extends Application implements Provider {
             applicationContext = getApplicationContext();
         } catch (Throwable ignore) {
 
+        }
+        try {
+            com.astragram.android.AstraCrashLogger.install();
+        } catch (Throwable t) {
+            FileLog.e(t);
         }
         super.onCreate();
         if (AppProcess.isPluginAnalyzer()) {
@@ -424,16 +438,6 @@ public class ApplicationLoader extends Application implements Provider {
         }
         try {
             com.astragram.android.AstraRuntime.load();
-        } catch (Throwable t) {
-            FileLog.e(t);
-        }
-        try {
-            com.astragram.android.AstraInsights.install();
-        } catch (Throwable t) {
-            FileLog.e(t);
-        }
-        try {
-            com.astragram.android.AstraAutomationService.install();
         } catch (Throwable t) {
             FileLog.e(t);
         }

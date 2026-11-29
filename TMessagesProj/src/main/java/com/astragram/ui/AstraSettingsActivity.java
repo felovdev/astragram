@@ -146,6 +146,11 @@ public class AstraSettingsActivity extends AstraBaseActivity {
         AstraUi.row(context, community, "О клиенте",
                 "Счётчик пользователей, источник данных, офлайн-режим", "",
                 () -> open(new AstraAboutActivity()));
+        AstraUi.divider(context, community);
+        AstraUi.row(context, community, "Последняя ошибка",
+                com.astragram.android.AstraCrashLogger.hasCrash(context)
+                        ? "Есть сохранённый crash-лог" : "Журнал пуст", "",
+                () -> showCrashLog(context));
         content.addView(community);
 
         TextView footer = AstraUi.text(context,
@@ -175,6 +180,30 @@ public class AstraSettingsActivity extends AstraBaseActivity {
         layout.addView(valueView);
         layout.addView(labelView);
         return layout;
+    }
+
+    private void showCrashLog(Context context) {
+        String text = com.astragram.android.AstraCrashLogger.read(context);
+        if (text.isEmpty()) {
+            text = "Сохранённых ошибок нет.";
+        }
+        org.telegram.ui.ActionBar.AlertDialog.Builder builder =
+                new org.telegram.ui.ActionBar.AlertDialog.Builder(context);
+        builder.setTitle("Последняя ошибка astraGram");
+        builder.setMessage(text);
+        builder.setPositiveButton("Копировать", (dialog, which) -> {
+            android.content.ClipboardManager clipboard =
+                    (android.content.ClipboardManager) context.getSystemService(
+                            Context.CLIPBOARD_SERVICE);
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("astraGram crash", text));
+            android.widget.Toast.makeText(context, "Скопировано", android.widget.Toast.LENGTH_SHORT).show();
+        });
+        builder.setNeutralButton("Очистить", (dialog, which) -> {
+            com.astragram.android.AstraCrashLogger.clear(context);
+            rebuild();
+        });
+        builder.setNegativeButton("Закрыть", null);
+        builder.show();
     }
 
     private static String modeName(com.astragram.core.ui.UiMode mode) {

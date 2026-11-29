@@ -36,6 +36,7 @@ public class AstraAnalyticsActivity extends AstraBaseActivity {
     @Override
     protected void buildContent(LinearLayout content) {
         final Context context = getParentActivity();
+        AstraInsights.install();
         AstraInsights.getInstance().aggregator();
         UsageAggregator aggregator = AstraInsights.getInstance().aggregator();
         UsageAggregator.Totals totals = aggregator.totals();

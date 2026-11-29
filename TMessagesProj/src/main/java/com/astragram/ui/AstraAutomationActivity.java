@@ -41,6 +41,7 @@ public class AstraAutomationActivity extends AstraBaseActivity {
     @Override
     protected void buildContent(LinearLayout content) {
         final Context context = getParentActivity();
+        com.astragram.android.AstraAutomationService.install();
         rules = AutomationRule.listFromJson(AstraPreferences.settings()
                 .getString(AstraSettings.KEY_RULES_JSON, "[]"));
 
