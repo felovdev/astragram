@@ -184,18 +184,16 @@ public class AstraSettingsActivity extends AstraBaseActivity {
 
     private void showCrashLog(Context context) {
         String text = com.astragram.android.AstraCrashLogger.read(context);
-        if (text.isEmpty()) {
-            text = "Сохранённых ошибок нет.";
-        }
+        final String crashText = text.isEmpty() ? "Сохранённых ошибок нет." : text;
         org.telegram.ui.ActionBar.AlertDialog.Builder builder =
                 new org.telegram.ui.ActionBar.AlertDialog.Builder(context);
         builder.setTitle("Последняя ошибка astraGram");
-        builder.setMessage(text);
+        builder.setMessage(crashText);
         builder.setPositiveButton("Копировать", (dialog, which) -> {
             android.content.ClipboardManager clipboard =
                     (android.content.ClipboardManager) context.getSystemService(
                             Context.CLIPBOARD_SERVICE);
-            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("astraGram crash", text));
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("astraGram crash", crashText));
             android.widget.Toast.makeText(context, "Скопировано", android.widget.Toast.LENGTH_SHORT).show();
         });
         builder.setNeutralButton("Очистить", (dialog, which) -> {
