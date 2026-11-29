@@ -116,6 +116,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
     private RLottieDrawable darkThemeDrawable;
     private TextureView introTextureView;
     private ImageView introLogoView;
+    private TextView botLoginButton;
 
     private int lastPage = 0;
     private boolean justCreated = false;
@@ -192,6 +193,14 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                 y -= dp(30);
                 x = (getMeasuredWidth() - switchLanguageTextView.getMeasuredWidth()) / 2;
                 switchLanguageTextView.layout(x, y - switchLanguageTextView.getMeasuredHeight(), x + switchLanguageTextView.getMeasuredWidth(), y);
+
+                if (botLoginButton != null) {
+                    int buttonWidth = botLoginButton.getMeasuredWidth();
+                    int buttonHeight = botLoginButton.getMeasuredHeight();
+                    int buttonX = (getMeasuredWidth() - buttonWidth) / 2;
+                    int buttonY = y - switchLanguageTextView.getMeasuredHeight() - dp(10) - buttonHeight;
+                    botLoginButton.layout(buttonX, buttonY, buttonX + buttonWidth, buttonY + buttonHeight);
+                }
 
                 MarginLayoutParams marginLayoutParams = (MarginLayoutParams) themeFrameLayout.getLayoutParams();
                 int newTopMargin = dp(themeMargin) + (AndroidUtilities.isTablet() ? 0 : AndroidUtilities.statusBarHeight);
@@ -341,7 +350,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             }
         });
 
-        TextView botLoginButton = new TextView(context);
+        botLoginButton = new TextView(context);
         botLoginButton.setText("Войти по токену бота");
         botLoginButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
         botLoginButton.setTypeface(AndroidUtilities.bold());
@@ -358,7 +367,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                 presentFragment(new AstraBotLoginActivity());
             }
         });
-        frameContainerView.addView(botLoginButton, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.RIGHT, 0, 74, 16, 0));
+        frameContainerView.addView(botLoginButton, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 0, 0, 0));
 
         startMessagingButtonBackground = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, null);
         startMessagingButton = new TextView(context) {
