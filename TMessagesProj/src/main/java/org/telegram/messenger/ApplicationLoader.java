@@ -417,10 +417,26 @@ public class ApplicationLoader extends Application implements Provider {
         RemoteUtils.initCached();
         AndroidUtilities.runOnUIThread(ApplicationLoader::startPushService);
 
-        AppIconController.fixLauncherIconIfNeeded();
-        com.astragram.android.AstraRuntime.load();
-        com.astragram.android.AstraInsights.install();
-        com.astragram.android.AstraAutomationService.install();
+        try {
+            AppIconController.fixLauncherIconIfNeeded();
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
+        try {
+            com.astragram.android.AstraRuntime.load();
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
+        try {
+            com.astragram.android.AstraInsights.install();
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
+        try {
+            com.astragram.android.AstraAutomationService.install();
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
         ProxyRotationController.init();
         ProxyPingController.init();
 

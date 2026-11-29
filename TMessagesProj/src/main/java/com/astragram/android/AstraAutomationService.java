@@ -12,6 +12,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
 
 import java.util.ArrayList;
@@ -55,16 +56,18 @@ public final class AstraAutomationService implements NotificationCenter.Notifica
             return;
         }
         installed = true;
-        try {
-            for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
-                if (UserConfig.getInstance(account).isClientActivated()) {
-                    NotificationCenter.getInstance(account).addObserver(getInstance(),
-                            NotificationCenter.didReceiveNewMessages);
+        Utilities.globalQueue.postRunnable(() -> {
+            try {
+                for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+                    if (UserConfig.getInstance(account).isClientActivated()) {
+                        NotificationCenter.getInstance(account).addObserver(getInstance(),
+                                NotificationCenter.didReceiveNewMessages);
+                    }
                 }
+            } catch (Throwable t) {
+                FileLog.e(t);
             }
-        } catch (Throwable t) {
-            FileLog.e(t);
-        }
+        });
     }
 
     @Override

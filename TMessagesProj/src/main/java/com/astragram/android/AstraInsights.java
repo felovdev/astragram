@@ -10,6 +10,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
+import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
 
 import java.util.ArrayList;
@@ -52,19 +53,23 @@ public final class AstraInsights implements NotificationCenter.NotificationCente
             return;
         }
         installed = true;
-        try {
-            AstraInsights insights = getInstance();
-            for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
-                if (UserConfig.getInstance(account).isClientActivated()) {
-                    NotificationCenter.getInstance(account).addObserver(insights,
-                            NotificationCenter.didReceiveNewMessages);
-                    NotificationCenter.getInstance(account).addObserver(insights,
-                            NotificationCenter.messageReceivedByServer);
+        // Registration walks every account slot; doing it off the UI thread keeps the splash
+        // screen responsive even when the account limit is raised to 100.
+        Utilities.globalQueue.postRunnable(() -> {
+            try {
+                AstraInsights insights = getInstance();
+                for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+                    if (UserConfig.getInstance(account).isClientActivated()) {
+                        NotificationCenter.getInstance(account).addObserver(insights,
+                                NotificationCenter.didReceiveNewMessages);
+                        NotificationCenter.getInstance(account).addObserver(insights,
+                                NotificationCenter.messageReceivedByServer);
+                    }
                 }
+            } catch (Throwable t) {
+                FileLog.e(t);
             }
-        } catch (Throwable t) {
-            FileLog.e(t);
-        }
+        });
     }
 
     public UsageAggregator aggregator() {

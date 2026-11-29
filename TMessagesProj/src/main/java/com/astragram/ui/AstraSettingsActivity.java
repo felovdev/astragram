@@ -39,7 +39,7 @@ public class AstraSettingsActivity extends AstraBaseActivity {
                 AndroidUtilities.dp(16), AndroidUtilities.dp(18));
 
         ImageView logo = new ImageView(context);
-        logo.setImageResource(org.telegram.messenger.R.drawable.astra_settings_icon);
+        logo.setImageResource(org.telegram.messenger.R.drawable.astra_user_white_foreground);
         logo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         logo.setPadding(AndroidUtilities.dp(10), AndroidUtilities.dp(10),
                 AndroidUtilities.dp(10), AndroidUtilities.dp(10));
