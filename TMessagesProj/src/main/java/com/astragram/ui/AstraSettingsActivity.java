@@ -114,7 +114,8 @@ public class AstraSettingsActivity extends AstraBaseActivity {
             });
         }
         channelTop.addView(AstraUi.text(context,
-                cached.hasValue() ? "● " + cached.formatUsers() + " чел." : "● нет данных",
+                cached.hasValue() ? "● " + cached.formatUsers()
+                        + (cached.estimate ? " скач." : " чел.") : "● нет данных",
                 13f, AstraTheme.accent(), true));
         channelCard.addView(channelTop);
         channelCard.addView(AstraUi.text(context,
@@ -123,7 +124,8 @@ public class AstraSettingsActivity extends AstraBaseActivity {
         AstraUi.primaryButton(context, channelCard, "Перейти в канал", () ->
                 Browser.openUrl(getParentActivity(), AstraBuild.CHANNEL_URL));
         AstraUi.row(context, channelCard, "Сколько людей используют клиент",
-                "Счётчик и статус источника", cached.hasValue() ? cached.formatUsers() : "—",
+                cached.estimate ? "Скачивания APK с GitHub" : "Счётчик и статус источника",
+                cached.hasValue() ? cached.formatUsers() : "—",
                 () -> open(new AstraAboutActivity()));
         content.addView(channelCard);
 

@@ -88,6 +88,10 @@ public final class AstraStatsRepository {
             snapshot.source = JsonLite.optString(map, "source", "");
             snapshot.offline = true;
             snapshot.estimate = JsonLite.optBoolean(map, "estimate", false);
+            if (snapshot.source != null && snapshot.source.contains("Telegram-канал")) {
+                // Legacy fake channel estimate must never be shown as the user counter.
+                snapshot.users = -1;
+            }
         } catch (Throwable t) {
             FileLog.e(t);
         }
@@ -104,7 +108,65 @@ public final class AstraStatsRepository {
             if (snapshot.hasValue()) {
                 callback.onResult(snapshot);
             } else {
-                fetchChannelFallback(snapshot, callback);
+                fetchGitHubFallback(snapshot, callback);
+            }
+        });
+    }
+
+    /** Real, public download count from GitHub (not the channel participant estimate). */
+    private static void fetchGitHubFallback(Snapshot failure, Callback callback) {
+        Utilities.globalQueue.postRunnable(() -> {
+            java.net.HttpURLConnection connection = null;
+            try {
+                java.net.URL url = new java.net.URL(
+                        "https://api.github.com/repos/felovdev/astragram/releases?per_page=100");
+                connection = (java.net.HttpURLConnection) url.openConnection();
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                connection.setRequestProperty("User-Agent", AstraBuild.CLIENT_NAME);
+                if (connection.getResponseCode() < 200 || connection.getResponseCode() >= 300) {
+                    post(callback, failure);
+                    return;
+                }
+                StringBuilder body = new StringBuilder();
+                try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(connection.getInputStream(), "UTF-8"))) {
+                    String line;
+                    while ((line = reader.readLine()) != null && body.length() < 512 * 1024) {
+                        body.append(line);
+                    }
+                }
+                java.util.regex.Matcher matcher = java.util.regex.Pattern
+                        .compile("\"download_count\"\\s*:\\s*(\\d+)").matcher(body);
+                long downloads = 0;
+                while (matcher.find()) {
+                    try {
+                        downloads += Long.parseLong(matcher.group(1));
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+                if (downloads <= 0) {
+                    post(callback, failure);
+                    return;
+                }
+                Snapshot snapshot = new Snapshot();
+                snapshot.users = downloads;
+                snapshot.online = -1;
+                snapshot.fetchedAt = System.currentTimeMillis();
+                snapshot.updatedAt = snapshot.fetchedAt;
+                snapshot.source = "GitHub · скачивания APK";
+                snapshot.estimate = true;
+                snapshot.offline = false;
+                save(snapshot);
+                post(callback, snapshot);
+            } catch (Throwable t) {
+                FileLog.e(t);
+                post(callback, failure);
+            } finally {
+                if (connection != null) {
+                    connection.disconnect();
+                }
             }
         });
     }

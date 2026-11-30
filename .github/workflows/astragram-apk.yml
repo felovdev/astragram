@@ -22,7 +22,7 @@ on:
       publish_release:
         description: "Publish GitHub Release"
         required: true
-        default: false
+        default: true
         type: boolean
 
 permissions:
@@ -87,24 +87,37 @@ jobs:
         env:
           TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
           TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
+          ASTRA_KEYSTORE_BASE64: ${{ secrets.ASTRA_KEYSTORE_BASE64 }}
+          ASTRA_KEYSTORE_PASSWORD: ${{ secrets.ASTRA_KEYSTORE_PASSWORD }}
+          ASTRA_KEY_PASSWORD: ${{ secrets.ASTRA_KEY_PASSWORD }}
+          ASTRA_KEY_ALIAS: ${{ secrets.ASTRA_KEY_ALIAS }}
         run: |
           APP_ID="${TELEGRAM_APP_ID:-123456}"
           APP_HASH="${TELEGRAM_APP_HASH:-0123456789abcdef0123456789abcdef}"
+          STORE_PASS="${ASTRA_KEYSTORE_PASSWORD:-astragram}"
+          KEY_PASS="${ASTRA_KEY_PASSWORD:-astragram}"
+          KEY_ALIAS="${ASTRA_KEY_ALIAS:-astragram}"
           cat > API_KEYS <<EOF
           APP_ID = ${APP_ID}
           APP_HASH = "${APP_HASH}"
           MAPS_V2_API = dummy
 
-          SIGNING_KEY_PASSWORD = astragram
-          SIGNING_KEY_ALIAS = astragram
-          SIGNING_KEY_STORE_PASSWORD = astragram
+          SIGNING_KEY_PASSWORD = ${KEY_PASS}
+          SIGNING_KEY_ALIAS = ${KEY_ALIAS}
+          SIGNING_KEY_STORE_PASSWORD = ${STORE_PASS}
           EOF
           mkdir -p TMessagesProj/config
-          keytool -genkeypair -v \
-            -keystore TMessagesProj/config/exteraGram.jks \
-            -alias astragram -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass astragram -keypass astragram \
-            -dname "CN=astraGram, O=astraGram, C=BY"
+          if [ -n "${ASTRA_KEYSTORE_BASE64:-}" ]; then
+            printf '%s' "$ASTRA_KEYSTORE_BASE64" | base64 -d > TMessagesProj/config/exteraGram.jks
+            echo "Using stable astraGram signing key"
+          else
+            keytool -genkeypair -v \
+              -keystore TMessagesProj/config/exteraGram.jks \
+              -alias astragram -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass astragram -keypass astragram \
+              -dname "CN=astraGram, O=astraGram, C=BY"
+            echo "::warning::Stable signing secret missing; using an ephemeral key."
+          fi
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
           echo "Using APP_ID=$APP_ID"
           if [ -z "${TELEGRAM_APP_ID:-}" ]; then
@@ -161,9 +174,9 @@ jobs:
           VARIANT: ${{ inputs.variant }}
           BUILD_TYPE: ${{ inputs.build_type }}
         run: |
-          TAG="v1.0"
-          TITLE="astraGram v1.0"
-          NOTES="astraGram v1.0 (${BUILD_TYPE}, ${VARIANT})
+          TAG="v1.2"
+          TITLE="astraGram v1.2"
+          NOTES="astraGram v1.2 (${BUILD_TYPE}, ${VARIANT})
 
           - package: com.astragram.messenger
           - Android 7.0+ (minSdk 24)

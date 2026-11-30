@@ -854,7 +854,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
 
         items.add(SettingCell.Factory.of(-1, 0xFFE83030, 0xFFE83030, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, getString(R.string.Preferences)));
-        items.add(SettingCell.Factory.of(-2, 0xFF6D5DF6, 0xFF3B82F6, R.drawable.astragram_icon, "astraGram", null, "AI"));
+        items.add(SettingCell.Factory.of(-2, 0xFF6D5DF6, 0xFF3B82F6, R.drawable.astra_user_white_foreground, "astraGram", null, null));
 
         items.add(UItem.asShadow(null));
 

@@ -133,6 +133,11 @@ public class AstraAccountsActivity extends AstraBaseActivity {
                 + "Бейдж в профиле нужно убрать отдельно.");
         builder.setPositiveButton(activating ? "Активировать" : "Отключить", (dialog, which) -> {
             settings.setPremium(activating);
+            try {
+                org.telegram.messenger.NotificationCenter.getGlobalInstance().postNotificationName(
+                        org.telegram.messenger.NotificationCenter.premiumStatusChangedGlobal);
+            } catch (Throwable ignored) {
+            }
             Toast.makeText(getParentActivity(),
                     activating ? "astraGram Premium активирован" : "Premium отключён",
                     Toast.LENGTH_SHORT).show();

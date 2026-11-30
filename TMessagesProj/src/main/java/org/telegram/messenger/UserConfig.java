@@ -609,6 +609,13 @@ public class UserConfig extends BaseController {
     }
 
     public boolean isPremium() {
+        try {
+            if (com.astragram.android.AstraPreferences.settings().isPremium()) {
+                // Local astraGram Premium: unlocks premium-only UI and client-side features.
+                return true;
+            }
+        } catch (Throwable ignored) {
+        }
         TLRPC.User user = currentUser;
         if (user == null) {
             return false;

@@ -56,13 +56,14 @@ public final class AstraMessageArchive implements NotificationCenter.Notificatio
         }
         installed = true;
         try {
-            final int account = UserConfig.selectedAccount;
-            NotificationCenter.getInstance(account).addObserver(INSTANCE,
-                    NotificationCenter.didReceiveNewMessages);
-            NotificationCenter.getInstance(account).addObserver(INSTANCE,
-                    NotificationCenter.messageReceivedByServer);
-            NotificationCenter.getInstance(account).addObserver(INSTANCE,
-                    NotificationCenter.messagesDeleted);
+            for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+                NotificationCenter.getInstance(account).addObserver(INSTANCE,
+                        NotificationCenter.didReceiveNewMessages);
+                NotificationCenter.getInstance(account).addObserver(INSTANCE,
+                        NotificationCenter.messageReceivedByServer);
+                NotificationCenter.getInstance(account).addObserver(INSTANCE,
+                        NotificationCenter.messagesDeleted);
+            }
         } catch (Throwable t) {
             FileLog.e(t);
         }
