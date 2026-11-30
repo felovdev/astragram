@@ -161,14 +161,16 @@ jobs:
           VARIANT: ${{ inputs.variant }}
           BUILD_TYPE: ${{ inputs.build_type }}
         run: |
-          TAG="v1.0.0"
-          TITLE="astraGram 1.0.0 — Lite arm64"
-          NOTES="astraGram 1.0.0 (Lite arm64)
+          TAG="v1.0"
+          TITLE="astraGram v1.0"
+          NOTES="astraGram v1.0 (${BUILD_TYPE}, ${VARIANT})
 
           - package: com.astragram.messenger
-          - Android 7.0+ (minSdk 24), arm64-v8a
-          - debug-подпись, собран из $GITHUB_SHA
-          - исходники и инструкции: https://github.com/$GITHUB_REPOSITORY
+          - Android 7.0+ (minSdk 24)
+          - архитектуры: arm64-v8a + armeabi-v7a (afat)
+          - release-подпись, собран из $GITHUB_SHA
+          - локальный Premium, вход по токену бота, иконки, архив удалённых
+          - исходники: https://github.com/$GITHUB_REPOSITORY
 
           Если APK не устанавливается поверх предыдущей сборки — удалите старую версию: ключ подписи генерируется заново при каждом запуске CI."
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then

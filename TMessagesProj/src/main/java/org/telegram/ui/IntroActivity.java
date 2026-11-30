@@ -492,7 +492,12 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             }
             justCreated = false;
         }
-        AndroidUtilities.lockOrientation(getParentActivity(), ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        // Phones keep the classic portrait intro; tablets must be able to open it in landscape.
+        if (!AndroidUtilities.isTablet()) {
+            AndroidUtilities.lockOrientation(getParentActivity(), ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        } else {
+            AndroidUtilities.unlockOrientation(getParentActivity());
+        }
     }
 
     @Override

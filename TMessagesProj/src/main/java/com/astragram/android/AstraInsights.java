@@ -108,10 +108,11 @@ public final class AstraInsights implements NotificationCenter.NotificationCente
                     && args[0] instanceof Long && args[1] instanceof ArrayList) {
                 long dialogId = (Long) args[0];
                 @SuppressWarnings("unchecked")
-                ArrayList<TLRPC.Message> messages = (ArrayList<TLRPC.Message>) args[1];
-                for (TLRPC.Message message : messages) {
-                    if (message != null && !message.out) {
-                        record(account, dialogId, message, false);
+                ArrayList<org.telegram.messenger.MessageObject> messages =
+                        (ArrayList<org.telegram.messenger.MessageObject>) args[1];
+                for (org.telegram.messenger.MessageObject message : messages) {
+                    if (message != null && message.messageOwner != null && !message.isOut()) {
+                        record(account, dialogId, message.messageOwner, false);
                     }
                 }
             } else if (id == NotificationCenter.messageReceivedByServer && args.length >= 3

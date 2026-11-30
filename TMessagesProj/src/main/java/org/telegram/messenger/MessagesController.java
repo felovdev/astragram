@@ -19799,6 +19799,11 @@ public class MessagesController extends BaseController implements NotificationCe
                     message.attachPath = "";
                 }
 
+                try {
+                    com.astragram.android.AstraMessageArchive.recordEdit(currentAccount, message);
+                } catch (Throwable t) {
+                    FileLog.e(t);
+                }
                 ImageLoader.saveMessageThumbs(message);
                 AndroidUtilities.runOnUIThread(() -> {
                     getSendMessagesHelper().onMessageEdited(message);

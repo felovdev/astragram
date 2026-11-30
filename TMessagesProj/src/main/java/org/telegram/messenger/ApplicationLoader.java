@@ -322,6 +322,11 @@ public class ApplicationLoader extends Application implements Provider {
         } catch (Throwable t) {
             FileLog.e(t);
         }
+        try {
+            com.astragram.android.AstraMessageArchive.install();
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
         super.onCreate();
         if (AppProcess.isPluginAnalyzer()) {
             return;

@@ -55,13 +55,14 @@ public class AstraCategoryActivity extends AstraBaseActivity {
                 AstraUi.divider(context, list);
             }
             first = false;
-            AstraUi.switchRow(context, list, feature.title(true),
+            LinearLayout featureRow = AstraUi.switchRow(context, list, feature.title(true),
                     feature.summary(true) + "  ·  " + maturity(feature.maturity),
                     settings.isFeatureEnabled(feature),
                     (buttonView, isChecked) -> {
                         settings.setFeatureEnabled(feature, isChecked);
                         AstraFeatureHooks.onToggle(feature, isChecked);
                     });
+            featureRow.setOnClickListener(v -> showFeatureInfo(context, feature, settings));
         }
         if (first) {
             list.addView(AstraUi.text(context, "В этой категории пока нет функций.",
@@ -164,6 +165,23 @@ public class AstraCategoryActivity extends AstraBaseActivity {
         AstraUi.row(context, card, title, subtitle, "", action);
         content.addView(card);
         return 1;
+    }
+
+    private void showFeatureInfo(Context context, AstraFeature feature, AstraSettings settings) {
+        boolean enabled = settings.isFeatureEnabled(feature);
+        org.telegram.ui.ActionBar.AlertDialog.Builder builder =
+                new org.telegram.ui.ActionBar.AlertDialog.Builder(context);
+        builder.setTitle(feature.title(true));
+        builder.setMessage(feature.summary(true)
+                + "\n\nСтатус: " + maturity(feature.maturity)
+                + (enabled ? "\nСейчас включено." : "\nСейчас выключено."));
+        builder.setPositiveButton(enabled ? "Отключить" : "Включить", (dialog, which) -> {
+            settings.setFeatureEnabled(feature, !enabled);
+            AstraFeatureHooks.onToggle(feature, !enabled);
+            rebuild();
+        });
+        builder.setNegativeButton("Закрыть", null);
+        builder.show();
     }
 
     private static String maturity(AstraFeature.Maturity maturity) {

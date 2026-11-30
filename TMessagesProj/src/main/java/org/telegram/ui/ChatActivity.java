@@ -1460,6 +1460,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_VIEW_REPLIES_OR_THREAD = 27;
     public final static int OPTION_STATISTICS = 28;
     public final static int OPTION_TRANSLATE = 29;
+    public final static int OPTION_EDIT_HISTORY = 200;
     public final static int OPTION_TRANSCRIBE = 30;
     public final static int OPTION_HIDE_SPONSORED_MESSAGE = 31;
     public final static int OPTION_VIEW_IN_TOPIC = 32;
@@ -36919,6 +36920,15 @@ public class ChatActivity extends BaseFragment implements
                 break;
             }
             case OPTION_SUGGESTION_EDIT_MESSAGE:
+            case OPTION_EDIT_HISTORY: {
+                if (selectedObject != null) {
+                    presentFragment(new com.astragram.ui.AstraEditHistoryActivity(
+                            selectedObject.getDialogId(), selectedObject.getId()));
+                    selectedObject = null;
+                    selectedObjectGroup = null;
+                }
+                break;
+            }
             case OPTION_EDIT: {
                 if (selectedObjectToEditCaption != null) {
                     startEditingMessageObject(selectedObjectToEditCaption, option == OPTION_SUGGESTION_EDIT_MESSAGE);
@@ -49581,6 +49591,12 @@ public class ChatActivity extends BaseFragment implements
                 if (message.canEditMessage(currentChat) && message.type != MessageObject.TYPE_POLL || chatMode == MODE_WELCOME_MESSAGES) {
                     items.add(LocaleController.getString(R.string.Edit));
                     options.add(OPTION_EDIT);
+                    icons.add(R.drawable.msg_edit);
+                }
+                if (message.isEdited() && com.astragram.android.AstraMessageArchive.hasEdits(
+                        message.getDialogId(), message.getId())) {
+                    items.add("История изменений");
+                    options.add(OPTION_EDIT_HISTORY);
                     icons.add(R.drawable.msg_edit);
                 }
                 if (ChatObject.isMonoForum(currentChat) && selectedObject.getGroupId() == 0 && selectedObjectGroup == null && message != null && message.messageOwner != null && message.messageOwner.suggested_post == null && message.messageOwner.action == null) {

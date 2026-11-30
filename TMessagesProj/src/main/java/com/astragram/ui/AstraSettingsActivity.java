@@ -21,6 +21,8 @@ import org.telegram.messenger.browser.Browser;
 /** astraGram settings home: status hero, quick actions and all feature categories. */
 public class AstraSettingsActivity extends AstraBaseActivity {
 
+    private boolean statsRequested;
+
     @Override
     protected String getTitle() {
         return "astraGram";
@@ -92,6 +94,39 @@ public class AstraSettingsActivity extends AstraBaseActivity {
         stats.addView(stat(context, AstraBuild.BASE_CLIENT.replace("exteraGram ", ""), "база"), weight());
         content.addView(stats);
 
+        LinearLayout channelCard = AstraUi.card(context);
+        channelCard.setPadding(AndroidUtilities.dp(14), AndroidUtilities.dp(12),
+                AndroidUtilities.dp(14), AndroidUtilities.dp(12));
+        LinearLayout channelTop = new LinearLayout(context);
+        channelTop.setOrientation(LinearLayout.HORIZONTAL);
+        channelTop.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        channelTop.addView(AstraUi.text(context, "@astra_gram", 18f,
+                AstraTheme.textPrimary(), true), new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        com.astragram.android.AstraStatsRepository.Snapshot cached =
+                com.astragram.android.AstraStatsRepository.cached();
+        if (!cached.hasValue() && !statsRequested) {
+            statsRequested = true;
+            com.astragram.android.AstraStatsRepository.refreshWithFallback(snapshot -> {
+                if (getParentActivity() != null) {
+                    rebuild();
+                }
+            });
+        }
+        channelTop.addView(AstraUi.text(context,
+                cached.hasValue() ? "● " + cached.formatUsers() + " чел." : "● нет данных",
+                13f, AstraTheme.accent(), true));
+        channelCard.addView(channelTop);
+        channelCard.addView(AstraUi.text(context,
+                "Официальный канал astraGram: обновления и поддержка", 12f,
+                AstraTheme.textSecondary(), false));
+        AstraUi.primaryButton(context, channelCard, "Перейти в канал", () ->
+                Browser.openUrl(getParentActivity(), AstraBuild.CHANNEL_URL));
+        AstraUi.row(context, channelCard, "Сколько людей используют клиент",
+                "Счётчик и статус источника", cached.hasValue() ? cached.formatUsers() : "—",
+                () -> open(new AstraAboutActivity()));
+        content.addView(channelCard);
+
         AstraUi.sectionHeader(context, content, "Быстрые действия");
         LinearLayout quick = AstraUi.card(context);
         AstraUi.row(context, quick, "Режим интерфейса",
@@ -121,6 +156,10 @@ public class AstraSettingsActivity extends AstraBaseActivity {
         AstraUi.row(context, quick, "Инструменты",
                 "Переводчик, сейф, задачи, сеть и другое", "",
                 () -> open(new AstraToolsActivity()));
+        AstraUi.divider(context, quick);
+        AstraUi.row(context, quick, "Удалённые сообщения",
+                "Локальный архив и цвет иконки корзины", "",
+                () -> open(new AstraHistoryActivity()));
         content.addView(quick);
 
         AstraUi.sectionHeader(context, content, "Разделы");

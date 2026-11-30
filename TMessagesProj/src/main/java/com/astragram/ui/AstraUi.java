@@ -84,10 +84,14 @@ public final class AstraUi {
         LinearLayout texts = new LinearLayout(context);
         texts.setOrientation(LinearLayout.VERTICAL);
         TextView titleView = text(context, title, 16f, AstraTheme.textPrimary(), false);
+        titleView.setMaxLines(2);
+        titleView.setEllipsize(TextUtils.TruncateAt.END);
         texts.addView(titleView);
         if (!TextUtils.isEmpty(subtitle)) {
             TextView subtitleView = text(context, subtitle, 13f, AstraTheme.textSecondary(), false);
             subtitleView.setPadding(0, dp(2), 0, 0);
+            subtitleView.setMaxLines(2);
+            subtitleView.setEllipsize(TextUtils.TruncateAt.END);
             texts.addView(subtitleView);
         }
         row.addView(texts, new LinearLayout.LayoutParams(0,
@@ -96,6 +100,9 @@ public final class AstraUi {
         if (!TextUtils.isEmpty(value)) {
             TextView valueView = text(context, value, 14f, AstraTheme.textSecondary(), false);
             valueView.setPadding(dp(8), 0, dp(2), 0);
+            valueView.setSingleLine(true);
+            valueView.setMaxWidth(dp(150));
+            valueView.setEllipsize(TextUtils.TruncateAt.END);
             row.addView(valueView);
         }
         if (onClick != null) {
@@ -108,7 +115,7 @@ public final class AstraUi {
         return row;
     }
 
-    public static Switch switchRow(Context context, LinearLayout parent, CharSequence title,
+    public static LinearLayout switchRow(Context context, LinearLayout parent, CharSequence title,
                                    CharSequence subtitle, boolean checked,
                                    CompoundButton.OnCheckedChangeListener listener) {
         LinearLayout row = new LinearLayout(context);
@@ -118,10 +125,15 @@ public final class AstraUi {
 
         LinearLayout texts = new LinearLayout(context);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.addView(text(context, title, 16f, AstraTheme.textPrimary(), false));
+        TextView titleView = text(context, title, 16f, AstraTheme.textPrimary(), false);
+        titleView.setMaxLines(2);
+        titleView.setEllipsize(TextUtils.TruncateAt.END);
+        texts.addView(titleView);
         if (!TextUtils.isEmpty(subtitle)) {
             TextView subtitleView = text(context, subtitle, 13f, AstraTheme.textSecondary(), false);
             subtitleView.setPadding(0, dp(2), 0, 0);
+            subtitleView.setMaxLines(2);
+            subtitleView.setEllipsize(TextUtils.TruncateAt.END);
             texts.addView(subtitleView);
         }
         row.addView(texts, new LinearLayout.LayoutParams(0,
@@ -138,7 +150,7 @@ public final class AstraUi {
 
         parent.addView(row, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        return toggle;
+        return row;
     }
 
     public static TextView primaryButton(Context context, LinearLayout parent, CharSequence label,
