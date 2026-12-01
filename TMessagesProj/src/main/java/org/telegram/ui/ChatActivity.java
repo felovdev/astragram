@@ -2204,10 +2204,6 @@ public class ChatActivity extends BaseFragment implements
             } else {
                 return false;
             }
-            if (messageObject.isEdited() && com.astragram.android.AstraMessageArchive.hasEdits(
-                    messageObject.getDialogId(), messageObject.getId())) {
-                return true;
-            }
             boolean isOutOwner = messageObject.isOutOwner();
             boolean canUseMyAction = isOutOwner || (isChannel() && currentChat != null && ChatObject.canSendMessages(currentChat));
             if (isFeedSearch() && !FeedMessageUtils.isAllowedDoubleTapAction(DoubleTapUtils.getActionId(
@@ -2249,12 +2245,6 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
             } else {
-                return;
-            }
-            if (messageObject.isEdited() && com.astragram.android.AstraMessageArchive.hasEdits(
-                    messageObject.getDialogId(), messageObject.getId())) {
-                presentFragment(new com.astragram.ui.AstraEditHistoryActivity(
-                        messageObject.getDialogId(), messageObject.getId()));
                 return;
             }
             boolean isOutOwner = messageObject.isOutOwner();
