@@ -9,12 +9,15 @@ package com.astragram.core;
 public final class AstraBuild {
 
     public static final String CLIENT_NAME = "astraGram";
-    public static final String CLIENT_VERSION_NAME = "1.2.0";
+    public static final String CLIENT_VERSION_NAME = "1.3.0";
     public static final int CLIENT_VERSION_CODE = 1;
     /** Telegram layer this build is based on (exteraGram 13.2.2). */
     public static final String BASE_CLIENT = "exteraGram 13.2.2";
 
     public static final String CHANNEL_URL = "https://t.me/astra_gram";
+    public static final String SERVER_BASE_URL = "https://103-80-87-82.nip.io";
+    // Public read/heartbeat key embedded in the client (admin access is separate).
+    public static final String SERVER_API_KEY = "ptGVOaV6jXZAPp5K-Yv1HiCprW3aRl8o";
     public static final String CHANNEL_USERNAME = "astra_gram";
     public static final String SOURCE_URL = "https://github.com/astragram/astraGram";
 

@@ -6323,15 +6323,64 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     public void checkAppUpdate(boolean force, Browser.Progress progress) {
-        if (!force) {
-            long now = System.currentTimeMillis();
-            if (Math.abs(now - SharedConfig.lastUpdateCheckTime) < TimeUnit.MINUTES.toMillis(30)
-                    || Math.abs(now - ExteraConfig.getUpdateScheduleTimestamp()) < TimeUnit.HOURS.toMillis(1)) {
+        // astraGram uses only its own update feed; never query the exteraGram channel updater.
+        final long now = System.currentTimeMillis();
+        final android.content.SharedPreferences prefs = MessagesController.getGlobalMainSettings();
+        final String dismissed = prefs.getString("astra_update_dismissed", "");
+        if (!force && (now - prefs.getLong("astra_update_check", 0) < TimeUnit.HOURS.toMillis(6))) {
+            return;
+        }
+        prefs.edit().putLong("astra_update_check", now).apply();
+        final int accountNum = currentAccount;
+        com.astragram.android.AstraServerClient.fetchUpdate(update -> {
+            if (update == null || update.version.isEmpty()) {
                 return;
             }
+            if (compareVersion(update.version, com.astragram.core.AstraBuild.CLIENT_VERSION_NAME) <= 0) {
+                return;
+            }
+            if (!force && update.version.equals(dismissed)) {
+                return;
+            }
+            try {
+                org.telegram.ui.ActionBar.AlertDialog.Builder builder =
+                        new org.telegram.ui.ActionBar.AlertDialog.Builder(LaunchActivity.this);
+                builder.setTitle("Доступно обновление astraGram " + update.version);
+                String text = update.description == null || update.description.isEmpty()
+                        ? update.title : update.description;
+                builder.setMessage(text);
+                builder.setPositiveButton("Загрузить сейчас", (dialog, which) -> {
+                    prefs.edit().putString("astra_update_dismissed", "").apply();
+                    Browser.openUrl(LaunchActivity.this, update.apkUrl);
+                });
+                builder.setNegativeButton("Напомнить позже", (dialog, which) -> {
+                    prefs.edit().putString("astra_update_dismissed", update.version).apply();
+                });
+                builder.show();
+            } catch (Throwable t) {
+                FileLog.e(t);
+            }
+        });
+    }
+
+    private static int compareVersion(String a, String b) {
+        try {
+            String[] left = a.replaceAll("[^0-9.]", "").split("\\.");
+            String[] right = b.replaceAll("[^0-9.]", "").split("\\.");
+            int count = Math.max(left.length, right.length);
+            for (int i = 0; i < count; i++) {
+                int l = i < left.length && !left[i].isEmpty() ? Integer.parseInt(left[i]) : 0;
+                int r = i < right.length && !right[i].isEmpty() ? Integer.parseInt(right[i]) : 0;
+                if (l != r) {
+                    return Integer.compare(l, r);
+                }
+            }
+        } catch (Throwable ignored) {
         }
-        SharedConfig.lastUpdateCheckTime = System.currentTimeMillis();
-        SharedConfig.saveConfig();
+        return 0;
+    }
+
+    private void legacyExteraUpdateCheck(boolean force, Browser.Progress progress) {
         final int accountNum = currentAccount;
         UpdaterUtils.getAppUpdate((response, error) -> {
             if (response != null) {

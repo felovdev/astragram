@@ -174,9 +174,9 @@ jobs:
           VARIANT: ${{ inputs.variant }}
           BUILD_TYPE: ${{ inputs.build_type }}
         run: |
-          TAG="v1.2"
-          TITLE="astraGram v1.2"
-          NOTES="astraGram v1.2 (${BUILD_TYPE}, ${VARIANT})
+          TAG="v1.3"
+          TITLE="astraGram v1.3"
+          NOTES="astraGram v1.3 (${BUILD_TYPE}, ${VARIANT})
 
           - package: com.astragram.messenger
           - Android 7.0+ (minSdk 24)

@@ -22,6 +22,8 @@ import org.telegram.messenger.browser.Browser;
 public class AstraSettingsActivity extends AstraBaseActivity {
 
     private boolean statsRequested;
+    private com.astragram.android.AstraServerClient.Stats liveStats;
+    private boolean liveStatsRequested;
 
     @Override
     protected String getTitle() {
@@ -103,9 +105,20 @@ public class AstraSettingsActivity extends AstraBaseActivity {
         channelTop.addView(AstraUi.text(context, "@astra_gram", 18f,
                 AstraTheme.textPrimary(), true), new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        com.astragram.android.AstraStatsRepository.Snapshot cached =
+        final com.astragram.android.AstraStatsRepository.Snapshot cached =
                 com.astragram.android.AstraStatsRepository.cached();
-        if (!cached.hasValue() && !statsRequested) {
+        if (liveStats == null && !liveStatsRequested) {
+            liveStatsRequested = true;
+            com.astragram.android.AstraServerClient.fetchStats(stats -> {
+                if (stats != null) {
+                    liveStats = stats;
+                    if (getParentActivity() != null) {
+                        rebuild();
+                    }
+                }
+            });
+        }
+        if (liveStats == null && !cached.hasValue() && !statsRequested) {
             statsRequested = true;
             com.astragram.android.AstraStatsRepository.refreshWithFallback(snapshot -> {
                 if (getParentActivity() != null) {
@@ -113,9 +126,15 @@ public class AstraSettingsActivity extends AstraBaseActivity {
                 }
             });
         }
-        channelTop.addView(AstraUi.text(context,
-                cached.hasValue() ? "● " + cached.formatUsers()
-                        + (cached.estimate ? " скач." : " чел.") : "● нет данных",
+        final String liveLabel;
+        if (liveStats != null) {
+            liveLabel = "● " + liveStats.online + " онлайн";
+        } else if (cached.hasValue()) {
+            liveLabel = "● " + cached.formatUsers() + (cached.estimate ? " скач." : " чел.");
+        } else {
+            liveLabel = "● нет связи";
+        }
+        channelTop.addView(AstraUi.text(context, liveLabel,
                 13f, AstraTheme.accent(), true));
         channelCard.addView(channelTop);
         channelCard.addView(AstraUi.text(context,
@@ -123,13 +142,14 @@ public class AstraSettingsActivity extends AstraBaseActivity {
                 AstraTheme.textSecondary(), false));
         AstraUi.primaryButton(context, channelCard, "Перейти в канал", () ->
                 Browser.openUrl(getParentActivity(), AstraBuild.CHANNEL_URL));
-        AstraUi.row(context, channelCard, "Сколько людей используют клиент",
-                cached.estimate ? "Скачивания APK с GitHub" : "Счётчик и статус источника",
-                cached.hasValue() ? cached.formatUsers() : "—",
+        AstraUi.row(context, channelCard, "Онлайн и установки",
+                liveStats != null ? "Данные с сервера astraGram в реальном времени"
+                        : "Подключение к серверу astraGram",
+                liveStats != null ? (liveStats.online + " / " + liveStats.total) : "—",
                 () -> open(new AstraAboutActivity()));
         content.addView(channelCard);
 
-        AstraUi.sectionHeader(context, content, "Быстрые действия");
+        AstraUi.sectionHeader(context, content, "Фичи");
         LinearLayout quick = AstraUi.card(context);
         AstraUi.row(context, quick, "Режим интерфейса",
                 "Classic, Liquid Glass или Material You", modeName(settings.getUiMode()),
@@ -155,16 +175,12 @@ public class AstraSettingsActivity extends AstraBaseActivity {
                 "Перевод, речь, эмбеддинги, OCR", "",
                 () -> open(new AstraModelsActivity()));
         AstraUi.divider(context, quick);
-        AstraUi.row(context, quick, "Инструменты",
-                "Переводчик, сейф, задачи, сеть и другое", "",
-                () -> open(new AstraToolsActivity()));
-        AstraUi.divider(context, quick);
         AstraUi.row(context, quick, "Удалённые сообщения",
                 "Локальный архив и цвет иконки корзины", "",
                 () -> open(new AstraHistoryActivity()));
         content.addView(quick);
 
-        AstraUi.sectionHeader(context, content, "Разделы");
+        AstraUi.sectionHeader(context, content, "Категории фич");
         LinearLayout categories = AstraUi.card(context);
         AstraFeature.Category[] values = AstraFeature.Category.values();
         for (int i = 0; i < values.length; i++) {
