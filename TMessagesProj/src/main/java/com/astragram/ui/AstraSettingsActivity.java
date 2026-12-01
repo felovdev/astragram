@@ -175,6 +175,17 @@ public class AstraSettingsActivity extends AstraBaseActivity {
                 "Перевод, речь, эмбеддинги, OCR", "",
                 () -> open(new AstraModelsActivity()));
         AstraUi.divider(context, quick);
+        AstraUi.switchRow(context, quick, "Кнопка M",
+                "Плавающая кнопка быстрых действий поверх клиента",
+                AstraFloatingButton.isEnabled(), (buttonView, isChecked) -> {
+                    settings.setBoolean(AstraFloatingButton.KEY_ENABLED, isChecked);
+                    AstraFloatingButton.refresh();
+                });
+        AstraUi.divider(context, quick);
+        AstraUi.row(context, quick, "Цвет кнопки M",
+                "Индивидуальный цвет плавающей кнопки", "",
+                () -> chooseMButtonColor(context, settings));
+        AstraUi.divider(context, quick);
         AstraUi.row(context, quick, "Удалённые сообщения",
                 "Локальный архив и цвет иконки корзины", "",
                 () -> open(new AstraHistoryActivity()));
@@ -237,6 +248,22 @@ public class AstraSettingsActivity extends AstraBaseActivity {
         layout.addView(valueView);
         layout.addView(labelView);
         return layout;
+    }
+
+    private void chooseMButtonColor(Context context, AstraSettings settings) {
+        final int[] colors = {0xFF6D5DF6, 0xFF3B82F6, 0xFF22C55E, 0xFFEF4444,
+                0xFFF59E0B, 0xFFEC4899, 0xFF8A97A8, 0xFFFFFFFF};
+        CharSequence[] labels = {"Фиолетовый", "Синий", "Зелёный", "Красный",
+                "Оранжевый", "Розовый", "Серый", "Белый"};
+        new org.telegram.ui.ActionBar.AlertDialog.Builder(context)
+                .setTitle("Цвет кнопки M")
+                .setItems(labels, (dialog, which) -> {
+                    settings.setInt(AstraFloatingButton.KEY_COLOR, colors[which]);
+                    AstraFloatingButton.refresh();
+                })
+                .setNegativeButton(org.telegram.messenger.LocaleController.getString(
+                        org.telegram.messenger.R.string.Cancel), null)
+                .show();
     }
 
     private void showCrashLog(Context context) {

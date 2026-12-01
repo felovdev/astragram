@@ -7391,6 +7391,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     @Override
     protected void onDestroy() {
+        try {
+            com.astragram.ui.AstraFloatingButton.destroy();
+        } catch (Throwable ignored) {
+        }
         GramWalletStorageAuth.onActivityDestroyed(this);
         PipCoordinator.getInstance().onActivityDestroy(this);
         isActive = false;
@@ -7601,6 +7605,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
         invalidateTabletMode();
         SpoilerEffect2.pause(false);
+        try {
+            com.astragram.ui.AstraFloatingButton.install(this);
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
 
         if (ApplicationLoader.applicationLoaderInstance != null) {
             ApplicationLoader.applicationLoaderInstance.onResume();
