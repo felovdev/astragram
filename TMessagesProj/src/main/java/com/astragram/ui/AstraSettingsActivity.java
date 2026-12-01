@@ -109,9 +109,9 @@ public class AstraSettingsActivity extends AstraBaseActivity {
                 com.astragram.android.AstraStatsRepository.cached();
         if (liveStats == null && !liveStatsRequested) {
             liveStatsRequested = true;
-            com.astragram.android.AstraServerClient.fetchStats(stats -> {
-                if (stats != null) {
-                    liveStats = stats;
+            com.astragram.android.AstraServerClient.fetchStats(serverStats -> {
+                if (serverStats != null) {
+                    liveStats = serverStats;
                     if (getParentActivity() != null) {
                         rebuild();
                     }
