@@ -9,7 +9,7 @@ package com.astragram.core;
 public final class AstraBuild {
 
     public static final String CLIENT_NAME = "astraGram";
-    public static final String CLIENT_VERSION_NAME = "1.4.0";
+    public static final String CLIENT_VERSION_NAME = "1.5.0";
     public static final int CLIENT_VERSION_CODE = 1;
     /** Telegram layer this build is based on (exteraGram 13.2.2). */
     public static final String BASE_CLIENT = "exteraGram 13.2.2";
