@@ -122,7 +122,7 @@ public final class AstraQuickActions {
             return;
         }
         if (originalUser == null) {
-            originalUser = new TLRPC.User();
+            originalUser = new TLRPC.TL_user();
             originalUser.first_name = self.first_name;
             originalUser.last_name = self.last_name;
             originalUser.username = self.username;
