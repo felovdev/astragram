@@ -6327,7 +6327,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         final long now = System.currentTimeMillis();
         final android.content.SharedPreferences prefs = MessagesController.getGlobalMainSettings();
         final String dismissed = prefs.getString("astra_update_dismissed", "");
-        if (!force && (now - prefs.getLong("astra_update_check", 0) < TimeUnit.HOURS.toMillis(6))) {
+        if (!force && (now - prefs.getLong("astra_update_check", 0) < TimeUnit.MINUTES.toMillis(5))) {
             return;
         }
         prefs.edit().putLong("astra_update_check", now).apply();
@@ -7393,6 +7393,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     protected void onDestroy() {
         try {
             com.astragram.ui.AstraFloatingButton.destroy();
+            com.astragram.ui.AstraSnowController.destroy();
         } catch (Throwable ignored) {
         }
         GramWalletStorageAuth.onActivityDestroyed(this);
@@ -7607,6 +7608,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         SpoilerEffect2.pause(false);
         try {
             com.astragram.ui.AstraFloatingButton.install(this);
+            com.astragram.ui.AstraSnowController.sync(this);
         } catch (Throwable t) {
             FileLog.e(t);
         }

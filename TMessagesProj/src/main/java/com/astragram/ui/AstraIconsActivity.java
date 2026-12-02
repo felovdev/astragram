@@ -50,6 +50,10 @@ public class AstraIconsActivity extends AstraBaseActivity {
         List<AppIcon> icons = new ArrayList<>();
         for (AppIcon icon : AppIconController.getAllIcons()) {
             if (icon.id != null && icon.id.startsWith("astra_")) {
+                String art = artOf(icon.id);
+                if (art.equals("cat") || art.equals("sleep") || art.equals("wink")) {
+                    continue;
+                }
                 icons.add(icon);
             }
         }

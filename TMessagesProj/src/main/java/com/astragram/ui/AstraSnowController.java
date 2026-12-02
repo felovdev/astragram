@@ -4,6 +4,10 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -19,6 +23,7 @@ import java.util.Random;
 public final class AstraSnowController {
 
     public static final String KEY_ENABLED = "ui.snow.enabled";
+    public static final String KEY_SPEED = "ui.snow.speed";
     private static FrameLayout overlay;
     private static SnowView view;
 
@@ -77,7 +82,7 @@ public final class AstraSnowController {
     }
 
     @SuppressLint("ViewConstructor")
-    private static final class SnowView extends View {
+    private static final class SnowView extends View implements SensorEventListener {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Random random = new Random();
         private final float[] x = new float[90];
@@ -86,11 +91,19 @@ public final class AstraSnowController {
         private final float[] size = new float[90];
         private final float[] drift = new float[90];
         private long lastFrame;
+        private float tilt;
+        private final SensorManager sensorManager;
 
         SnowView(Context context) {
             super(context);
             setWillNotDraw(false);
             setLayerType(LAYER_TYPE_SOFTWARE, null);
+            sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
+            Sensor sensor = sensorManager == null ? null
+                    : sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+            if (sensor != null) {
+                sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_GAME);
+            }
             for (int i = 0; i < x.length; i++) {
                 x[i] = random.nextFloat();
                 y[i] = random.nextFloat();
@@ -101,19 +114,41 @@ public final class AstraSnowController {
         }
 
         @Override
+        public void onSensorChanged(SensorEvent event) {
+            if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
+                tilt = Math.max(-1f, Math.min(1f, event.values[0] / 9.81f));
+            }
+        }
+
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            if (sensorManager != null) {
+                sensorManager.unregisterListener(this);
+            }
+            super.onDetachedFromWindow();
+        }
+
+        @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
-            long now = System.nanoTime();
-            float dt = lastFrame == 0 ? 0.016f : Math.min(0.05f, (now - lastFrame) / 1_000_000_000f);
-            lastFrame = now;
             int w = getWidth();
             int h = getHeight();
             if (w <= 0 || h <= 0) {
                 return;
             }
+            int save = canvas.save();
+            canvas.rotate(tilt * 14f, w / 2f, h / 2f);
+            long now = System.nanoTime();
+            float dt = lastFrame == 0 ? 0.016f : Math.min(0.05f, (now - lastFrame) / 1_000_000_000f);
+            lastFrame = now;
             for (int i = 0; i < x.length; i++) {
-                y[i] += speed[i] * dt * 0.55f;
-                x[i] += drift[i] * dt;
+                float factor = AstraPreferences.settings().getFloat(KEY_SPEED, 1f);
+                y[i] += speed[i] * dt * 0.55f * factor;
+                x[i] += drift[i] * dt + tilt * dt * 0.12f;
                 if (y[i] > 1.02f) {
                     y[i] = -0.02f;
                     x[i] = random.nextFloat();
@@ -124,6 +159,7 @@ public final class AstraSnowController {
                 paint.setStyle(Paint.Style.FILL);
                 canvas.drawCircle(x[i] * w, y[i] * h, size[i] * getResources().getDisplayMetrics().density, paint);
             }
+            canvas.restoreToCount(save);
             postInvalidateOnAnimation();
         }
     }

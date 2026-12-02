@@ -151,10 +151,6 @@ public class AstraSettingsActivity extends AstraBaseActivity {
 
         AstraUi.sectionHeader(context, content, "Фичи");
         LinearLayout quick = AstraUi.card(context);
-        AstraUi.row(context, quick, "Режим интерфейса",
-                "Classic, Liquid Glass или Material You", modeName(settings.getUiMode()),
-                () -> open(new AstraAppearanceActivity()));
-        AstraUi.divider(context, quick);
         String iconTitle = "Моя иконка · Светлый";
         try {
             CharSequence selected = AppIconController.getSelectedIcon().getTitle();
@@ -179,6 +175,11 @@ public class AstraSettingsActivity extends AstraBaseActivity {
                 "Снежинки поверх всего клиента",
                 AstraSnowController.isEnabled(), (buttonView, isChecked) ->
                         AstraSnowController.setEnabled((org.telegram.ui.LaunchActivity) getParentActivity(), isChecked));
+        AstraUi.divider(context, quick);
+        AstraUi.row(context, quick, "Скорость снега",
+                "Скорость падения снежинок", "x" + String.format(java.util.Locale.US, "%.1f",
+                        settings.getFloat(AstraSnowController.KEY_SPEED, 1f)),
+                () -> showSnowSpeed(context, settings));
         AstraUi.divider(context, quick);
         AstraUi.switchRow(context, quick, "Кнопка M",
                 "Плавающая кнопка быстрых действий поверх клиента",
@@ -253,6 +254,28 @@ public class AstraSettingsActivity extends AstraBaseActivity {
         layout.addView(valueView);
         layout.addView(labelView);
         return layout;
+    }
+
+    private void showSnowSpeed(Context context, AstraSettings settings) {
+        android.widget.SeekBar seekBar = new android.widget.SeekBar(context);
+        seekBar.setMax(28);
+        seekBar.setProgress(Math.max(0, Math.min(28,
+                Math.round(settings.getFloat(AstraSnowController.KEY_SPEED, 1f) * 10f) - 2)));
+        LinearLayout wrapper = new LinearLayout(context);
+        wrapper.setOrientation(LinearLayout.VERTICAL);
+        wrapper.setPadding(AndroidUtilities.dp(20), AndroidUtilities.dp(8), AndroidUtilities.dp(20), 0);
+        wrapper.addView(seekBar);
+        new org.telegram.ui.ActionBar.AlertDialog.Builder(context)
+                .setTitle("Скорость снега")
+                .setView(wrapper)
+                .setPositiveButton("Сохранить", (dialog, which) -> {
+                    float value = (seekBar.getProgress() + 2) / 10f;
+                    settings.setFloat(AstraSnowController.KEY_SPEED, value);
+                    rebuild();
+                })
+                .setNegativeButton(org.telegram.messenger.LocaleController.getString(
+                        org.telegram.messenger.R.string.Cancel), null)
+                .show();
     }
 
     private void chooseMButtonColor(Context context, AstraSettings settings) {

@@ -8,8 +8,6 @@ package com.astragram.core.feature;
 public enum AstraFeature {
 
     // ── Внешний вид ────────────────────────────────────────────────────────────────────────────
-    UI_MODE(Category.APPEARANCE, "ui.mode", "Режим интерфейса", "Interface mode",
-            "Classic, Liquid Glass или Material You", "Classic, Liquid Glass or Material You", true, Maturity.READY),
     GLASS_BLUR(Category.APPEARANCE, "ui.glass.blur", "Размытие стекла", "Glass blur",
             "Радиус размытия стеклянных поверхностей (4–48 dp)", "Blur radius of glass surfaces (4–48 dp)", true, Maturity.READY),
     GLASS_REFRACTION(Category.APPEARANCE, "ui.glass.refraction", "Преломление", "Refraction",
