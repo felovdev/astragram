@@ -14028,7 +14028,7 @@ public class ChatActivity extends BaseFragment implements
         ArrayList<MessageObject> list = chatAdapter == null ? messages : chatAdapter.getMessages();
         for (int i = 0; i < list.size(); i++) {
             MessageObject object = list.get(i);
-            if (object != null && !object.isOut() && !object.isRead()) {
+            if (object != null && !object.isOut() && object.isUnread()) {
                 scrollToMessageId(object.getId(), 0, false, 0, true, 0);
                 return;
             }

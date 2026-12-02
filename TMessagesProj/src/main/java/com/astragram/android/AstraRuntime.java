@@ -1,6 +1,12 @@
 package com.astragram.android;
 
 import com.astragram.core.feature.AstraFeature;
+import com.astragram.core.ui.UiMode;
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.GlassOutlineStyle;
+import com.exteragram.messenger.HeaderBlurStyle;
+
+import org.telegram.messenger.LiteMode;
 
 /**
  * Fast, allocation-free accessors for switches that upstream code consults on hot paths.
@@ -20,6 +26,15 @@ public final class AstraRuntime {
         ghostMode = AstraPreferences.settings().isFeatureEnabled(AstraFeature.GHOST_MODE);
         deletedCache = AstraPreferences.settings().isFeatureEnabled(AstraFeature.DELETED_MESSAGES);
         watermark = AstraPreferences.settings().isFeatureEnabled(AstraFeature.SCREENSHOT_WATERMARK);
+        try {
+            boolean glass = AstraPreferences.settings().getUiMode() == UiMode.LIQUID_GLASS;
+            LiteMode.toggleFlag(LiteMode.FLAG_LIQUID_GLASS, glass);
+            if (glass) {
+                ExteraConfig.setGlassOutlineStyle(GlassOutlineStyle.GLARE);
+                ExteraConfig.setHeaderBlurStyle(HeaderBlurStyle.PROGRESSIVE);
+            }
+        } catch (Throwable ignored) {
+        }
         loaded = true;
     }
 
