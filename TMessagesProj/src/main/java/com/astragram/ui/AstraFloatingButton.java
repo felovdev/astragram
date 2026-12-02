@@ -48,7 +48,11 @@ public final class AstraFloatingButton {
     }
 
     public static void install(LaunchActivity activity) {
-        if (activity == null || !isEnabled()) {
+        if (activity == null) {
+            return;
+        }
+        if (!isEnabled()) {
+            destroy();
             return;
         }
         destroy();

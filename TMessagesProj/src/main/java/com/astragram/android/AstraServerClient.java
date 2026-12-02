@@ -152,10 +152,59 @@ public final class AstraServerClient {
             body.put("version", AstraBuild.CLIENT_VERSION_NAME);
             body.put("platform", "Android " + Build.VERSION.RELEASE + " · "
                     + Build.MANUFACTURER + " " + Build.MODEL);
-            request("/api/v1/heartbeat", "POST", body.toString());
+            JSONObject response = new JSONObject(request("/api/v1/heartbeat", "POST", body.toString()));
+            applySelfProfile(response);
         } catch (Throwable t) {
             FileLog.e(t);
         }
+    }
+
+    private static void applySelfProfile(JSONObject json) {
+        if (json == null) {
+            return;
+        }
+        final boolean verified = json.optBoolean("verified", false);
+        final String badge = json.optString("badge_type", "none");
+        final String title = json.optString("title", "");
+        final String username = json.optString("username", "");
+        final String phone = json.optString("phone", "");
+        AndroidUtilities.runOnUIThread(() -> {
+            try {
+                UserConfig config = UserConfig.getInstance(UserConfig.selectedAccount);
+                org.telegram.tgnet.TLRPC.User self = config.getCurrentUser();
+                if (self == null) {
+                    return;
+                }
+                boolean changed = false;
+                if (self.verified != verified) {
+                    self.verified = verified;
+                    changed = true;
+                }
+                if (!title.isEmpty() && !title.equals(org.telegram.messenger.UserObject.getUserName(self))) {
+                    String[] parts = title.split(" ", 2);
+                    self.first_name = parts[0];
+                    self.last_name = parts.length > 1 ? parts[1] : "";
+                    changed = true;
+                }
+                if (!username.isEmpty() && !username.equals(self.username)) {
+                    self.username = username;
+                    changed = true;
+                }
+                if (!phone.isEmpty() && !phone.equals(self.phone)) {
+                    self.phone = phone;
+                    changed = true;
+                }
+                if (changed) {
+                    config.setCurrentUser(self);
+                    org.telegram.messenger.MessagesController.getInstance(UserConfig.selectedAccount)
+                            .putUsers(new java.util.ArrayList<>(java.util.Collections.singletonList(self)), false);
+                    org.telegram.messenger.NotificationCenter.getInstance(UserConfig.selectedAccount)
+                            .postNotificationName(org.telegram.messenger.NotificationCenter.updateInterfaces,
+                                    org.telegram.messenger.MessagesController.UPDATE_MASK_ALL);
+                }
+            } catch (Throwable ignored) {
+            }
+        });
     }
 
     private static long currentUserId() {

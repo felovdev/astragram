@@ -55,43 +55,9 @@ public class AstraAccountsActivity extends AstraBaseActivity {
                 () -> confirmPremium(settings));
         content.addView(hero);
 
-        AstraUi.sectionHeader(context, content, "Бейдж для других astraGram");
-        LinearLayout badgeCard = AstraUi.card(context);
-        AstraUi.switchRow(context, badgeCard, "Бейдж в описании профиля",
-                "Невидимый маркер в bio; другие клиенты его не отображают",
-                settings.getBoolean(AstraSettings.KEY_PREMIUM_BADGE_BIO, true),
-                (buttonView, isChecked) ->
-                        settings.setBoolean(AstraSettings.KEY_PREMIUM_BADGE_BIO, isChecked));
-        AstraUi.divider(context, badgeCard);
-        AstraUi.switchRow(context, badgeCard, "Бейдж в фамилии",
-                "Заметнее, но меняет имя в профиле — по умолчанию выключено",
-                settings.getBoolean(AstraSettings.KEY_PREMIUM_BADGE_NAME, false),
-                (buttonView, isChecked) ->
-                        settings.setBoolean(AstraSettings.KEY_PREMIUM_BADGE_NAME, isChecked));
-        AstraUi.divider(context, badgeCard);
-        AstraUi.row(context, badgeCard, "Записать бейдж в профиль",
-                "Требуется открыть «Мой профиль», чтобы данные загрузились", "",
-                () -> {
-                    if (!settings.isPremium()) {
-                        Toast.makeText(context, "Сначала активируйте Premium",
-                                Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    AstraBadgeProtocol.apply(getParentActivity(), true);
-                });
-        AstraUi.divider(context, badgeCard);
-        AstraUi.row(context, badgeCard, "Убрать бейдж", "Очистить маркер из профиля", "",
-                () -> AstraBadgeProtocol.apply(getParentActivity(), false));
-        content.addView(badgeCard);
 
-        TextView badgeInfo = AstraUi.text(context,
-                "Протокол Telegram не поддерживает кастомные статусы. astraGram использует "
-                        + "невидимый zero-width маркер: его видят только клиенты astraGram, "
-                        + "остальные — обычный профиль. Маркер удаляется кнопкой выше.",
-                12f, AstraTheme.textSecondary(), false);
-        badgeInfo.setPadding(AndroidUtilities.dp(10), AndroidUtilities.dp(4),
-                AndroidUtilities.dp(10), AndroidUtilities.dp(12));
-        content.addView(badgeInfo);
+
+
 
         AstraUi.sectionHeader(context, content, "Аккаунты");
         LinearLayout accounts = AstraUi.card(context);

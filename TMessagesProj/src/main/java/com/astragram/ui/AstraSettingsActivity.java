@@ -175,6 +175,11 @@ public class AstraSettingsActivity extends AstraBaseActivity {
                 "Перевод, речь, эмбеддинги, OCR", "",
                 () -> open(new AstraModelsActivity()));
         AstraUi.divider(context, quick);
+        AstraUi.switchRow(context, quick, "Снег",
+                "Снежинки поверх всего клиента",
+                AstraSnowController.isEnabled(), (buttonView, isChecked) ->
+                        AstraSnowController.setEnabled((org.telegram.ui.LaunchActivity) getParentActivity(), isChecked));
+        AstraUi.divider(context, quick);
         AstraUi.switchRow(context, quick, "Кнопка M",
                 "Плавающая кнопка быстрых действий поверх клиента",
                 AstraFloatingButton.isEnabled(), (buttonView, isChecked) -> {

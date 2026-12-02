@@ -2204,6 +2204,10 @@ public class ChatActivity extends BaseFragment implements
             } else {
                 return false;
             }
+            if (messageObject.isEdited() && com.astragram.android.AstraMessageArchive.hasEdits(
+                    messageObject.getDialogId(), messageObject.getId())) {
+                return true;
+            }
             boolean isOutOwner = messageObject.isOutOwner();
             boolean canUseMyAction = isOutOwner || (isChannel() && currentChat != null && ChatObject.canSendMessages(currentChat));
             if (isFeedSearch() && !FeedMessageUtils.isAllowedDoubleTapAction(DoubleTapUtils.getActionId(
@@ -2245,6 +2249,12 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
             } else {
+                return;
+            }
+            if (messageObject.isEdited() && com.astragram.android.AstraMessageArchive.hasEdits(
+                    messageObject.getDialogId(), messageObject.getId())) {
+                presentFragment(new com.astragram.ui.AstraEditHistoryActivity(
+                        messageObject.getDialogId(), messageObject.getId()));
                 return;
             }
             boolean isOutOwner = messageObject.isOutOwner();
@@ -14008,6 +14018,38 @@ public class ChatActivity extends BaseFragment implements
 
     public long getDialogId() {
         return dialog_id;
+    }
+
+    public void astraScrollToFirstUnread() {
+        if (first_unread_id != 0) {
+            scrollToMessageId(first_unread_id, 0, false, 0, true, 0);
+            return;
+        }
+        ArrayList<MessageObject> list = chatAdapter == null ? messages : chatAdapter.getMessages();
+        for (int i = 0; i < list.size(); i++) {
+            MessageObject object = list.get(i);
+            if (object != null && !object.isOut() && !object.isRead()) {
+                scrollToMessageId(object.getId(), 0, false, 0, true, 0);
+                return;
+            }
+        }
+    }
+
+    public void astraScrollToBeginning() {
+        ArrayList<MessageObject> list = chatAdapter == null ? messages : chatAdapter.getMessages();
+        if (!list.isEmpty()) {
+            scrollToMessageId(list.get(0).getId(), 0, false, 0, true, 0);
+        }
+    }
+
+    public void astraScrollToMessage(int messageId) {
+        scrollToMessageId(messageId, 0, false, 0, true, 0);
+    }
+
+    public void astraInsertTemplate(CharSequence text) {
+        if (chatActivityEnterView != null) {
+            chatActivityEnterView.setFieldText(text);
+        }
     }
     public int getDialogFolderId() {
         return dialogFolderId;
