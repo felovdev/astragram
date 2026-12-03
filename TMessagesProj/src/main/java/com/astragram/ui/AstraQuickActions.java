@@ -170,6 +170,11 @@ public final class AstraQuickActions {
             controller.putUsers(new ArrayList<>(Collections.singletonList(self)), false);
             NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(
                     NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL);
+            NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(
+                    NotificationCenter.dialogsNeedReload);
+            if (LaunchActivity.instance != null) {
+                LaunchActivity.instance.rebuildAllFragments(false);
+            }
         } catch (Throwable ignored) {
         }
     }

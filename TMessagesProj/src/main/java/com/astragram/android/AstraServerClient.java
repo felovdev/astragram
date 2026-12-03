@@ -71,6 +71,25 @@ public final class AstraServerClient {
             });
             executor.scheduleAtFixedRate(() -> heartbeat(ApplicationLoader.applicationContext),
                     2, 60, TimeUnit.SECONDS);
+            executor.execute(AstraServerClient::refreshVerified);
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
+    }
+
+    public static void refreshVerified() {
+        try {
+            JSONObject json = getJson("/api/v1/verified");
+            org.json.JSONArray users = json.optJSONArray("users");
+            java.util.Map<Long, String> map = new java.util.HashMap<>();
+            if (users != null) {
+                for (int i = 0; i < users.length(); i++) {
+                    JSONObject item = users.optJSONObject(i);
+                    if (item == null) continue;
+                    map.put(item.optLong("user_id"), item.optString("badge_type", "none"));
+                }
+            }
+            AstraVerificationStore.replace(map);
         } catch (Throwable t) {
             FileLog.e(t);
         }

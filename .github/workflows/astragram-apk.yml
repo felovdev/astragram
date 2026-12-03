@@ -132,9 +132,9 @@ jobs:
         run: |
           chmod +x gradlew
           if [ "$VARIANT" = "afat" ]; then
-            TASK=:TMessagesProj:assembleLiteAfat
+            TASK=:TMessagesProj:assembleFullAfat
           else
-            TASK=:TMessagesProj:assembleLiteArm64
+            TASK=:TMessagesProj:assembleFullArm64
           fi
           case "$BUILD_TYPE" in
             release) TASK="${TASK}Release" ;;
@@ -174,9 +174,9 @@ jobs:
           VARIANT: ${{ inputs.variant }}
           BUILD_TYPE: ${{ inputs.build_type }}
         run: |
-          TAG="v1.6"
-          TITLE="astraGram v1.6"
-          NOTES="astraGram v1.6 (${BUILD_TYPE}, ${VARIANT})
+          TAG="v1.7"
+          TITLE="astraGram v1.7"
+          NOTES="astraGram v1.7 (${BUILD_TYPE}, ${VARIANT})
 
           - package: com.astragram.messenger
           - Android 7.0+ (minSdk 24)
