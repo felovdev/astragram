@@ -51,6 +51,11 @@ jobs:
           java-version: "17"
           cache: gradle
 
+      - name: Set up Python 3.11 for plugin analyzer
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Install SDK, NDK and CMake
         run: |
           if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
