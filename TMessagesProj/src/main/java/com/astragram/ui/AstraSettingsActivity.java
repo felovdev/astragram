@@ -171,6 +171,14 @@ public class AstraSettingsActivity extends AstraBaseActivity {
                 "Перевод, речь, эмбеддинги, OCR", "",
                 () -> open(new AstraModelsActivity()));
         AstraUi.divider(context, quick);
+        AstraUi.switchRow(context, quick, "Режим призрака",
+                "Скрывает онлайн, печать и прочтение сообщений",
+                settings.isFeatureEnabled(AstraFeature.GHOST_MODE),
+                (buttonView, isChecked) -> {
+                    settings.setFeatureEnabled(AstraFeature.GHOST_MODE, isChecked);
+                    AstraFeatureHooks.onToggle(AstraFeature.GHOST_MODE, isChecked);
+                });
+        AstraUi.divider(context, quick);
         AstraUi.switchRow(context, quick, "Снег",
                 "Снежинки поверх всего клиента",
                 AstraSnowController.isEnabled(), (buttonView, isChecked) ->

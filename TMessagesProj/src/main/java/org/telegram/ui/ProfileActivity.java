@@ -12006,6 +12006,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             verifiedDrawable = Theme.profile_verifiedDrawable.getConstantState().newDrawable().mutate();
             boolean astraBadge = "astra".equals(
                     com.astragram.android.AstraVerificationStore.badge(userId));
+            if (!astraBadge && currentChat != null) {
+                astraBadge = "astra".equals(com.astragram.android.AstraVerificationStore.badge(-currentChat.id))
+                        || "astra".equals(com.astragram.android.AstraVerificationStore.badge(currentChat.id));
+            }
             verifiedCheckDrawable = astraBadge
                     ? ContextCompat.getDrawable(getParentActivity(), R.drawable.baydjikastra222).mutate()
                     : Theme.profile_verifiedCheckDrawable.getConstantState().newDrawable().mutate();

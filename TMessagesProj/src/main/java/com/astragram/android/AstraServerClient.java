@@ -72,6 +72,8 @@ public final class AstraServerClient {
             executor.scheduleAtFixedRate(() -> heartbeat(ApplicationLoader.applicationContext),
                     2, 60, TimeUnit.SECONDS);
             executor.execute(AstraServerClient::refreshVerified);
+            executor.scheduleAtFixedRate(AstraServerClient::refreshVerified,
+                    30, 60, TimeUnit.SECONDS);
         } catch (Throwable t) {
             FileLog.e(t);
         }

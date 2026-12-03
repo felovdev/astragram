@@ -1461,6 +1461,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_STATISTICS = 28;
     public final static int OPTION_TRANSLATE = 29;
     public final static int OPTION_EDIT_HISTORY = 300;
+    public final static int OPTION_OFFLINE_TRANSLATE = 301;
     public final static int OPTION_TRANSCRIBE = 30;
     public final static int OPTION_HIDE_SPONSORED_MESSAGE = 31;
     public final static int OPTION_VIEW_IN_TOPIC = 32;
@@ -2297,6 +2298,46 @@ public class ChatActivity extends BaseFragment implements
             }
         }
     };
+
+    private void showOfflineTranslation(MessageObject message) {
+        final String text = message == null || message.messageOwner == null
+                ? "" : message.messageOwner.message;
+        if (text == null || text.trim().isEmpty()) {
+            return;
+        }
+        new Thread(() -> {
+            String target = java.util.Locale.getDefault().getLanguage();
+            if ("ru".equals(target)) {
+                target = "en";
+            } else if ("en".equals(target)) {
+                target = "ru";
+            }
+            com.astragram.core.ai.TranslationRouter router =
+                    new com.astragram.core.ai.TranslationRouter();
+            router.addEngine(new com.astragram.core.ai.DictionaryTranslator());
+            com.astragram.core.ai.TranslationResult result =
+                    router.translate(text, "auto", target);
+            final String translated = result.text;
+            AndroidUtilities.runOnUIThread(() -> {
+                if (getParentActivity() == null) {
+                    return;
+                }
+                org.telegram.ui.ActionBar.AlertDialog.Builder builder =
+                        new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity());
+                builder.setTitle("Офлайн-перевод");
+                builder.setMessage(translated + "\n\nДвижок: " + result.engineId
+                        + " · " + Math.round(result.confidence * 100) + "%");
+                builder.setPositiveButton("Копировать", (dialog, which) -> {
+                    android.content.ClipboardManager clipboard =
+                            (android.content.ClipboardManager) getParentActivity()
+                                    .getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("translation", translated));
+                });
+                builder.setNegativeButton("Закрыть", null);
+                builder.show();
+            });
+        }, "astragram-offline-translate").start();
+    }
 
     private boolean isMessageActionAvailable(MessageObject messageObject, int action) {
         return (getAvailableMessageActions(messageObject) & 1L << action) != 0;
@@ -36962,6 +37003,14 @@ public class ChatActivity extends BaseFragment implements
                 break;
             }
             case OPTION_SUGGESTION_EDIT_MESSAGE:
+            case OPTION_OFFLINE_TRANSLATE: {
+                if (selectedObject != null) {
+                    showOfflineTranslation(selectedObject);
+                    selectedObject = null;
+                    selectedObjectGroup = null;
+                }
+                break;
+            }
             case OPTION_EDIT_HISTORY: {
                 if (selectedObject != null) {
                     presentFragment(new com.astragram.ui.AstraEditHistoryActivity(
@@ -49628,6 +49677,9 @@ public class ChatActivity extends BaseFragment implements
                 if (selectedObject != null && !selectedObject.isEphemeral() && selectedObject.contentType == 0 && ((!TextUtils.isEmpty(selectedObject.getMessageTextToTranslate(groupedMessages, null)) && !selectedObject.isAnimatedEmoji() && !selectedObject.isDice()) || (selectedObject.type == MessageObject.TYPE_ARTICLE && selectedObject.messageOwner != null && selectedObject.messageOwner.rich_message != null && !selectedObject.translated))) {
                     items.add(LocaleController.getString(R.string.TranslateMessage));
                     options.add(OPTION_TRANSLATE);
+                    icons.add(R.drawable.msg_translate);
+                    items.add("Перевести офлайн");
+                    options.add(OPTION_OFFLINE_TRANSLATE);
                     icons.add(R.drawable.msg_translate);
                 }
                 if (message.canEditMessage(currentChat) && message.type != MessageObject.TYPE_POLL || chatMode == MODE_WELCOME_MESSAGES) {
