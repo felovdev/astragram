@@ -100,12 +100,19 @@ public final class AstraFloatingButton {
         }
     }
 
+    public static void refresh(LaunchActivity activity) {
+        if (activity != null) {
+            host = activity;
+            install(activity);
+        }
+    }
+
     public static void destroy() {
-        if (overlay != null) {
-            View parent = (View) overlay.getParent();
-            if (parent instanceof FrameLayout) {
-                ((FrameLayout) parent).removeView(overlay);
+        try {
+            if (overlay != null && overlay.getParent() instanceof FrameLayout) {
+                ((FrameLayout) overlay.getParent()).removeView(overlay);
             }
+        } catch (Throwable ignored) {
         }
         overlay = null;
         button = null;
@@ -130,7 +137,9 @@ public final class AstraFloatingButton {
         private float startX;
         private float startY;
         private boolean dragged;
-        private final int slop = ViewConfiguration.get(host).getScaledTouchSlop();
+        private final int slop = ViewConfiguration.get(
+                host != null ? host : org.telegram.messenger.ApplicationLoader.applicationContext)
+                .getScaledTouchSlop();
 
         @SuppressLint("ClickableViewAccessibility")
         @Override

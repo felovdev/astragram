@@ -163,7 +163,7 @@ public class AstraSettingsActivity extends AstraBaseActivity {
                 "Белый кот, варианты и цвет фона", iconTitle,
                 () -> open(new AstraIconsActivity()));
         AstraUi.divider(context, quick);
-        AstraUi.row(context, quick, "astraGram Premium",
+        AstraUi.row(context, quick, "Локальный premium",
                 "Локальный премиум и бейдж", settings.isPremium() ? "Активен" : "Выключен",
                 () -> open(new AstraAccountsActivity()));
         AstraUi.divider(context, quick);
@@ -193,7 +193,7 @@ public class AstraSettingsActivity extends AstraBaseActivity {
                 "Плавающая кнопка быстрых действий поверх клиента",
                 AstraFloatingButton.isEnabled(), (buttonView, isChecked) -> {
                     settings.setBoolean(AstraFloatingButton.KEY_ENABLED, isChecked);
-                    AstraFloatingButton.refresh();
+                    AstraFloatingButton.refresh((org.telegram.ui.LaunchActivity) getParentActivity());
                 });
         AstraUi.divider(context, quick);
         AstraUi.row(context, quick, "Цвет кнопки M",
@@ -295,7 +295,7 @@ public class AstraSettingsActivity extends AstraBaseActivity {
                 .setTitle("Цвет кнопки M")
                 .setItems(labels, (dialog, which) -> {
                     settings.setInt(AstraFloatingButton.KEY_COLOR, colors[which]);
-                    AstraFloatingButton.refresh();
+                    AstraFloatingButton.refresh((org.telegram.ui.LaunchActivity) getParentActivity());
                 })
                 .setNegativeButton(org.telegram.messenger.LocaleController.getString(
                         org.telegram.messenger.R.string.Cancel), null)

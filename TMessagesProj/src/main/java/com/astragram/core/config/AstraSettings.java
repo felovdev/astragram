@@ -182,7 +182,10 @@ public final class AstraSettings {
     public static final String KEY_STATS_LAST_TRY = "about.stats.lastTry";
     public static final String KEY_STATS_LAST_OK = "about.stats.lastOk";
 
-    private static final int MAX_LOG_ENTRIES = 500;
+    private static final int MAX_LOG_ENTRIES = 80;
+    private static final int MAX_LOG_KEY = 96;
+    private static final int MAX_LOG_VALUE = 240;
+    private static final int MAX_LOG_CHARS = 48 * 1024;
 
     private final AstraSettingsStore store;
 
@@ -427,12 +430,32 @@ public final class AstraSettings {
     // ── Change log ────────────────────────────────────────────────────────────────────────────
 
     public void record(String key, String oldValue, String newValue) {
+        if (key == null || key.isEmpty()) {
+            return;
+        }
+        // Never let a huge preference value (templates, JSON, etc.) become a changelog entry.
+        // The previous unbounded StringBuilder was the source of an OutOfMemoryError.
+        String safeKey = trimLog(key, MAX_LOG_KEY);
+        String safeOld = trimLog(oldValue, MAX_LOG_VALUE);
+        String safeNew = trimLog(newValue, MAX_LOG_VALUE);
         List<Entry> entries = loadLog();
-        entries.add(new Entry(System.currentTimeMillis(), key, oldValue, newValue));
+        entries.add(new Entry(System.currentTimeMillis(), safeKey, safeOld, safeNew));
         while (entries.size() > MAX_LOG_ENTRIES) {
             entries.remove(0);
         }
-        store.putString(KEY_CHANGELOG, encodeLog(entries));
+        String encoded = encodeLog(entries);
+        while (encoded.length() > MAX_LOG_CHARS && !entries.isEmpty()) {
+            entries.remove(0);
+            encoded = encodeLog(entries);
+        }
+        store.putString(KEY_CHANGELOG, encoded);
+    }
+
+    private static String trimLog(String value, int max) {
+        if (value == null || value.length() <= max) {
+            return value;
+        }
+        return value.substring(0, max);
     }
 
     public List<Entry> getChangeLog() {

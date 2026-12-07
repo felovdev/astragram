@@ -22,7 +22,7 @@ public class AstraAccountsActivity extends AstraBaseActivity {
 
     @Override
     protected String getTitle() {
-        return "Аккаунты и Premium";
+        return "Аккаунты";
     }
 
     @Override
@@ -36,7 +36,7 @@ public class AstraAccountsActivity extends AstraBaseActivity {
         LinearLayout titleRow = new LinearLayout(context);
         titleRow.setOrientation(LinearLayout.HORIZONTAL);
         titleRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = AstraUi.text(context, "astraGram Premium", 21f,
+        TextView title = AstraUi.text(context, "Локальный premium", 21f,
                 AstraTheme.textPrimary(), true);
         titleRow.addView(title, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -91,7 +91,7 @@ public class AstraAccountsActivity extends AstraBaseActivity {
     private void confirmPremium(AstraSettings settings) {
         boolean activating = !settings.isPremium();
         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-        builder.setTitle(activating ? "Активировать astraGram Premium?" : "Отключить Premium?");
+        builder.setTitle(activating ? "Активировать локальный premium?" : "Отключить локальный premium?");
         builder.setMessage(activating
                 ? "Локальный Premium разблокирует функции клиента на этом устройстве. "
                 + "Он не оплачивается и не связан с Telegram Premium."
@@ -105,7 +105,7 @@ public class AstraAccountsActivity extends AstraBaseActivity {
             } catch (Throwable ignored) {
             }
             Toast.makeText(getParentActivity(),
-                    activating ? "astraGram Premium активирован" : "Premium отключён",
+                    activating ? "Локальный premium активирован" : "Локальный premium отключён",
                     Toast.LENGTH_SHORT).show();
             rebuild();
         });
