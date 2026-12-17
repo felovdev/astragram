@@ -12386,7 +12386,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     statusIcons.add(getScamDrawable(user.scam ? 0 : 1));
                     nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.ScamMessage);
                 }
-                if (user.verified) {
+                boolean serverVerified = user.id > 0
+                        && !"none".equals(com.astragram.android.AstraVerificationStore.badge(user.id));
+                if (user.verified || serverVerified) {
                     statusIcons.add(getVerifiedCrossfadeDrawable());
                     nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.AccDescrVerified);
                 }

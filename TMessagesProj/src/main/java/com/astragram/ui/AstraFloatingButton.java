@@ -100,6 +100,12 @@ public final class AstraFloatingButton {
         }
     }
 
+    public static void updateColor() {
+        if (button != null) {
+            applyBackground();
+        }
+    }
+
     public static void refresh(LaunchActivity activity) {
         if (activity != null) {
             host = activity;

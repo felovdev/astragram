@@ -295,6 +295,7 @@ public class AstraSettingsActivity extends AstraBaseActivity {
                 .setTitle("Цвет кнопки M")
                 .setItems(labels, (dialog, which) -> {
                     settings.setInt(AstraFloatingButton.KEY_COLOR, colors[which]);
+                    AstraFloatingButton.updateColor();
                     AstraFloatingButton.refresh((org.telegram.ui.LaunchActivity) getParentActivity());
                 })
                 .setNegativeButton(org.telegram.messenger.LocaleController.getString(

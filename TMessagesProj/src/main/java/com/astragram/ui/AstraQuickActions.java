@@ -56,6 +56,7 @@ public final class AstraQuickActions {
                 "Локальный фильтр чата",
                 typing ? "Фейк-печать (вкл)" : "Фейк-печать (выкл)",
                 snow ? "Снег (вкл)" : "Снег (выкл)",
+                "Удалённые сообщения",
                 "Настройки astraGram"
         };
         AlertDialog.Builder builder = new AlertDialog.Builder(activity);
@@ -91,6 +92,9 @@ public final class AstraQuickActions {
                     AstraSnowController.setEnabled(activity, !snow);
                     break;
                 case 8:
+                    activity.presentFragment(new AstraHistoryActivity());
+                    break;
+                case 9:
                     activity.presentFragment(new AstraSettingsActivity());
                     break;
                 default:
