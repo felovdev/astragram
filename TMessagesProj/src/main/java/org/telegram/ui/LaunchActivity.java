@@ -7607,6 +7607,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         invalidateTabletMode();
         SpoilerEffect2.pause(false);
         try {
+            com.astragram.android.AstraProfileOverlay.apply();
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
+        try {
             com.astragram.ui.AstraFloatingButton.install(this);
             com.astragram.ui.AstraSnowController.sync(this);
         } catch (Throwable t) {

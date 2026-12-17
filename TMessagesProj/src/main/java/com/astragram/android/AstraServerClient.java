@@ -162,6 +162,22 @@ public final class AstraServerClient {
         });
     }
 
+    public static void redeemPromo(String code, Callback<JSONObject> callback) {
+        executor().execute(() -> {
+            JSONObject result = null;
+            try {
+                JSONObject body = new JSONObject();
+                body.put("code", code);
+                body.put("user_id", currentUserId());
+                result = new JSONObject(request("/api/v1/promo/redeem", "POST", body.toString()));
+            } catch (Throwable t) {
+                FileLog.e(t);
+            }
+            final JSONObject out = result;
+            AndroidUtilities.runOnUIThread(() -> callback.onResult(out));
+        });
+    }
+
     private static void heartbeat(Context context) {
         if (context == null) {
             return;
@@ -223,6 +239,7 @@ public final class AstraServerClient {
                             .postNotificationName(org.telegram.messenger.NotificationCenter.updateInterfaces,
                                     org.telegram.messenger.MessagesController.UPDATE_MASK_ALL);
                 }
+                AstraProfileOverlay.apply();
             } catch (Throwable ignored) {
             }
         });

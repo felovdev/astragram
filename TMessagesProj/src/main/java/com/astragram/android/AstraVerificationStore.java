@@ -17,6 +17,10 @@ public final class AstraVerificationStore {
         return value == null ? "none" : value;
     }
 
+    public static void put(long userId, String badgeType) {
+        BADGES.put(userId, badgeType == null ? "none" : badgeType);
+    }
+
     public static void replace(Map<Long, String> values) {
         BADGES.clear();
         if (values != null) {

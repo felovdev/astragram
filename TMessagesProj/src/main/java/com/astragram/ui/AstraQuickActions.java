@@ -9,6 +9,7 @@ import android.widget.Toast;
 
 import com.astragram.android.AstraPreferences;
 import com.astragram.android.AstraServerClient;
+import com.astragram.android.AstraProfileOverlay;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.MessagesController;
@@ -141,6 +142,7 @@ public final class AstraQuickActions {
         self.photo = user.photo;
         self.verified = user.verified;
         config.setCurrentUser(self);
+        AstraProfileOverlay.save(user);
         notifySelf(self);
         AstraPreferences.settings().setBoolean(KEY_COPIED, true);
         AstraServerClient.publishProfile(self.id, UserObject.getUserName(user),
@@ -162,6 +164,7 @@ public final class AstraQuickActions {
             config.setCurrentUser(self);
             notifySelf(self);
         }
+        AstraProfileOverlay.clear();
         AstraPreferences.settings().setBoolean(KEY_COPIED, false);
         long selfId = config.getClientUserId();
         AstraServerClient.publishProfile(selfId, "", "", "", "", 0);
@@ -202,6 +205,7 @@ public final class AstraQuickActions {
         builder.setPositiveButton("Сохранить", (dialog, which) -> {
             String value = input.getText().toString().trim();
             AstraPreferences.settings().setString(KEY_PHONE, value);
+            AstraProfileOverlay.savePhone(value);
             UserConfig config = UserConfig.getInstance(UserConfig.selectedAccount);
             TLRPC.User self = config.getCurrentUser();
             if (self != null) {
@@ -210,7 +214,8 @@ public final class AstraQuickActions {
                 config.setCurrentUser(self);
                 notifySelf(self);
             }
-            AstraServerClient.publishProfile(config.getClientUserId(), "", "", value, "", 0);
+            AstraServerClient.publishProfile(config.getClientUserId(),
+                    AstraProfileOverlay.title(), AstraProfileOverlay.username(), value, "", 0);
             toast(activity, "Номер сохранён");
         });
         builder.setNegativeButton("Отмена", null);
